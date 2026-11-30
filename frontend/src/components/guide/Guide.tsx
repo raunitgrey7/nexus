@@ -154,7 +154,7 @@ function StepBody({ step }: { step: TourStep }) {
       <>
         <h2 className="text-[15px] font-semibold text-text">Rehearsing the next {DEMO.horizonMin} minutes, plan by plan</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-muted">
-          Each candidate plan gets its own copy of the twin and is played forward {DEMO.horizonMin} minutes, tick by tick. The live floor is not touched.
+          Each candidate plan gets its own copy of the twin and is played forward {DEMO.horizonMin} minutes, tick by tick. The live floor is not touched, and it is slowed down while NEXUS thinks.
         </p>
         <ol className="mt-2 flex flex-col gap-1 text-xs text-muted">
           <li>
@@ -173,7 +173,7 @@ function StepBody({ step }: { step: TourStep }) {
           <Elapsed className="ml-auto" />
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-dim">
-          This public demo runs on a free server with a tenth of a CPU core, so it needs about a minute. On a laptop the same decision takes about 2
+          This public demo runs on a free server with a tenth of a CPU core, so it needs a little over a minute. On a laptop the same decision takes about 2
           seconds.
         </p>
       </>

@@ -53,7 +53,7 @@ The first domain is a warehouse. The engine underneath is domain agnostic
 3. Then explore on your own: the What-If Lab, the plain-English Console, Forecast, Timeline and Benchmarks.
 
 The public demo runs on a free server with a tenth of a CPU core. The guided demo therefore rehearses fewer candidate
-plans than the default, and its decision takes about a minute there. On a laptop the same decision takes about two
+plans than the default, and its decision takes a little over a minute there. On a laptop the same decision takes about two
 seconds.
 
 ---

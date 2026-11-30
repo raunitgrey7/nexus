@@ -32,6 +32,8 @@ export const DEMO = {
   /** reference + the two strongest playbooks: enough to make the point, light enough for a small server */
   candidates: 3,
   watchSpeed: 20,
+  /** while the decision is computed the floor barely moves, so the plan lands on the situation it was made for */
+  thinkSpeed: 2,
   recoverSpeed: 50,
 } as const;
 
@@ -149,8 +151,11 @@ export const useGuideStore = create<GuideState>((set, get) => ({
     if (get().busy) return;
     set({ busy: true, error: null });
     const decisions = useDecisionStore.getState();
+    const twin = useTwinStore.getState();
+    await twin.control({ action: "speed", ticks_per_second: DEMO.thinkSpeed });
     const d = await decisions.create({ trigger: `guided demo: ${DEMO.robot} failure + demand x${DEMO.demandMultiplier}`, horizon_min: DEMO.horizonMin, candidates: DEMO.candidates });
     if (!d) {
+      await twin.control({ action: "speed", ticks_per_second: DEMO.watchSpeed });
       set({ busy: false, error: useDecisionStore.getState().error ?? "The agent pipeline did not answer. Try again." });
       return;
     }
