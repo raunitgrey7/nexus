@@ -58,6 +58,17 @@ export function Loading({ label = "Loading" }: { label?: string }) {
  * A loading state that tells the truth about a slow first response: the public demo API runs on a
  * free tier that sleeps when idle, so the first request can take most of a minute.
  */
+/** Seconds since mount, for waits that are long enough to deserve a clock. */
+export function Elapsed({ className = "" }: { className?: string }) {
+  const [s, setS] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const iv = setInterval(() => setS(Math.round((Date.now() - t0) / 1000)), 1000);
+    return () => clearInterval(iv);
+  }, []);
+  return <span className={`num ${className}`}>{s} s</span>;
+}
+
 export function WakingServer({ label = "Loading" }: { label?: string }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {

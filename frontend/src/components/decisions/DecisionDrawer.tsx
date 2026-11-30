@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ExternalLink, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/Button";
-import { Empty, ErrorBanner, Loading } from "@/components/ui/State";
+import { Elapsed, Empty, ErrorBanner } from "@/components/ui/State";
 import { selectedDecision, useDecisionStore } from "@/store/decisionStore";
 import { DecisionDetail } from "./DecisionDetail";
 
@@ -28,7 +28,17 @@ export function DecisionDrawer() {
         </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
-        {creating && !decision && <Loading label="Proposing plans, simulating each one in a forked copy of the twin, checking risk" />}
+        {creating && !decision && (
+          <div className="flex h-full min-h-[160px] flex-col items-center justify-center gap-2 text-center">
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <span className="h-2 w-2 shrink-0 animate-ping rounded-full bg-accent" />
+              Proposing plans, simulating each one in a forked copy of the twin, checking risk
+            </div>
+            <p className="max-w-xs text-[11px] leading-relaxed text-dim">
+              <Elapsed /> so far. On the free demo server a full decision can take up to two minutes; on a laptop it takes a few seconds.
+            </p>
+          </div>
+        )}
         {error && <ErrorBanner message={error} onRetry={clearError} className="mb-3" />}
         {creating && decision && (
           <div className="mb-3 flex items-center gap-2 rounded border border-violet/40 bg-violet/10 px-3 py-1.5 text-[11px] text-violet">

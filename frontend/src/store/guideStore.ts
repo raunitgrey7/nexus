@@ -29,6 +29,8 @@ export const DEMO = {
   robot: "R07",
   demandMultiplier: 1.4,
   horizonMin: 90,
+  /** reference + the two strongest playbooks: enough to make the point, light enough for a small server */
+  candidates: 3,
   watchSpeed: 20,
   recoverSpeed: 50,
 } as const;
@@ -147,7 +149,7 @@ export const useGuideStore = create<GuideState>((set, get) => ({
     if (get().busy) return;
     set({ busy: true, error: null });
     const decisions = useDecisionStore.getState();
-    const d = await decisions.create({ trigger: `guided demo: ${DEMO.robot} failure + demand x${DEMO.demandMultiplier}`, horizon_min: DEMO.horizonMin });
+    const d = await decisions.create({ trigger: `guided demo: ${DEMO.robot} failure + demand x${DEMO.demandMultiplier}`, horizon_min: DEMO.horizonMin, candidates: DEMO.candidates });
     if (!d) {
       set({ busy: false, error: useDecisionStore.getState().error ?? "The agent pipeline did not answer. Try again." });
       return;

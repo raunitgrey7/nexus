@@ -2,7 +2,7 @@
 
 **A digital twin of a warehouse that rehearses every decision in simulation before it is allowed to act.**
 
-[**Open the live control room**](https://nexus-twin-psi.vercel.app) and press **Run the 2-minute guided demo**.
+[**Open the live control room**](https://nexus-twin-psi.vercel.app) and press **Run the 3-minute guided demo**.
 [API and OpenAPI docs](https://nexus-api-3nnv.onrender.com/docs)
 
 [![CI](https://github.com/raunitgrey7/nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/raunitgrey7/nexus/actions/workflows/ci.yml)
@@ -41,10 +41,10 @@ The first domain is a warehouse. The engine underneath is domain agnostic
 
 ---
 
-## See it in two minutes
+## See it in three minutes
 
 1. Open the [live control room](https://nexus-twin-psi.vercel.app). A welcome card explains the idea.
-2. Press **Run the 2-minute guided demo**. It drives the real engine, step by step:
+2. Press **Run the 3-minute guided demo**. It drives the real engine, step by step:
    * **Set the scene.** The twin resets to an ordinary warehouse: first come, first served, nearest free robot.
    * **Break it.** Robot R07 fails while demand rises by 40%.
    * **Ask NEXUS to decide.** The agents propose plans, rehearse each one in a forked copy of the twin and check the risk.
@@ -52,7 +52,9 @@ The first domain is a warehouse. The engine underneath is domain agnostic
    * **Execute.** The plan is applied to the live twin and the health numbers recover while you watch.
 3. Then explore on your own: the What-If Lab, the plain-English Console, Forecast, Timeline and Benchmarks.
 
-The demo server is on a free tier and sleeps when idle, so the very first response can take up to a minute.
+The public demo runs on a free server with a tenth of a CPU core. The guided demo therefore rehearses fewer candidate
+plans than the default, and its decision takes about a minute there. On a laptop the same decision takes about two
+seconds.
 
 ---
 

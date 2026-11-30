@@ -19,8 +19,13 @@ Clarity release: the same engine, far easier to understand on a first visit.
 - 3D twin readability: brighter shelves and floor, legible zone letters, larger robots and labels, and a camera
   framing that keeps the loading docks clear of the overlays.
 - Clearer control labels ("Break something", "Ask NEXUS to decide") and empty states that offer the next action.
-- README rewritten around what NEXUS is, how to see it in two minutes, and one real, reproducible decision.
+- README rewritten around what NEXUS is, how to see it in three minutes, and one real, reproducible decision.
 - Wording pass across the UI, backend messages and docs.
+
+### Fixed
+- Planner: when the dispatcher is the naive baseline, the "switch to the optimized scheduler" candidate is now proposed
+  first. The candidate list is cut at the cap, and under a busy floor that candidate used to be the one dropped,
+  which left the decision choosing between local tweaks that could not fix the real bottleneck.
 
 ## [0.1.0]: 2026-08-30
 

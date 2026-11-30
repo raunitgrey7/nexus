@@ -294,6 +294,11 @@ export const useTwinStore = create<TwinState>((set, get) => ({
       if (req.action === "reset") {
         set({ events: [], selectedRobotId: null });
         await get().loadWorld(true);
+        // presets depend on which robots exist, so a reset to another scale changes them
+        void api
+          .faultPresets()
+          .then((faultPresets) => set({ faultPresets }))
+          .catch(() => undefined);
       }
       return status;
     } catch (e) {

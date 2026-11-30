@@ -5,7 +5,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import "./globals.css";
 
 const DESCRIPTION =
-  "A live digital twin of a warehouse. When something breaks, NEXUS rehearses every candidate fix in a forked copy of the twin and only executes the plan that wins. Try the 2-minute guided demo.";
+  "A live digital twin of a warehouse. When something breaks, NEXUS rehearses every candidate fix in a forked copy of the twin and only executes the plan that wins. Try the 3-minute guided demo.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nexus-twin-psi.vercel.app"),

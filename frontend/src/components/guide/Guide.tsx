@@ -7,6 +7,7 @@ import { ArrowRight, BrainCircuit, Check, Compass, Play, RotateCcw, X, Zap } fro
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/Button";
 import { RiskBadge } from "@/components/ui/Badge";
+import { Elapsed } from "@/components/ui/State";
 import { fixed, pct } from "@/lib/format";
 import { recommendedPlan, useDecisionStore } from "@/store/decisionStore";
 import { DEMO, TOUR_STEPS, guideDecision, useGuideStore, type TourStep } from "@/store/guideStore";
@@ -69,7 +70,7 @@ function Welcome() {
           </ol>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <Button size="md" variant="primary" icon={<Play size={13} />} onClick={begin}>
-              Run the 2-minute guided demo
+              Run the 3-minute guided demo
             </Button>
             <Button size="md" variant="ghost" onClick={close}>
               Explore on my own
@@ -148,6 +149,36 @@ function StepBody({ step }: { step: TourStep }) {
       </>
     );
   }
+  if (step === "incident" && busy) {
+    return (
+      <>
+        <h2 className="text-[15px] font-semibold text-text">Rehearsing the next {DEMO.horizonMin} minutes, plan by plan</h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">
+          Each candidate plan gets its own copy of the twin and is played forward {DEMO.horizonMin} minutes, tick by tick. The live floor is not touched.
+        </p>
+        <ol className="mt-2 flex flex-col gap-1 text-xs text-muted">
+          <li>
+            <span className="num text-accent">1</span> Fork the twin once per plan
+          </li>
+          <li>
+            <span className="num text-accent">2</span> Simulate every fork to the end of the horizon
+          </li>
+          <li>
+            <span className="num text-accent">3</span> Score the outcomes and run the risk checks
+          </li>
+        </ol>
+        <div className="mt-3 flex items-center gap-2 rounded border border-violet/40 bg-violet/10 px-2 py-1.5 text-[11px] text-violet">
+          <span className="h-2 w-2 shrink-0 animate-ping rounded-full bg-violet" />
+          <span>Working</span>
+          <Elapsed className="ml-auto" />
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-dim">
+          This public demo runs on a free server with a tenth of a CPU core, so it needs about a minute. On a laptop the same decision takes about 2
+          seconds.
+        </p>
+      </>
+    );
+  }
   if (step === "incident") {
     return (
       <>
@@ -165,7 +196,6 @@ function StepBody({ step }: { step: TourStep }) {
           <Button size="sm" variant="violet" icon={<BrainCircuit size={12} />} loading={busy} onClick={() => void decide()}>
             Ask NEXUS to decide
           </Button>
-          {busy && <span className="text-[11px] text-dim">planning, simulating, checking risk. Up to a minute on the free server.</span>}
         </div>
       </>
     );
@@ -306,7 +336,7 @@ export function Guide() {
 export function GuideButton() {
   const openWelcome = useGuideStore((s) => s.openWelcome);
   return (
-    <Button size="xs" variant="primary" icon={<Compass size={12} />} onClick={openWelcome} title="What is NEXUS, and a 2-minute guided demo">
+    <Button size="xs" variant="primary" icon={<Compass size={12} />} onClick={openWelcome} title="What is NEXUS, and a 3-minute guided demo">
       Guide
     </Button>
   );

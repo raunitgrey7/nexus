@@ -160,6 +160,23 @@ class PlannerAgent:
                 [ActionModel(type="NOOP")],
             )
         ]
+        # A naive dispatcher is the highest-leverage thing to change, so this candidate goes first:
+        # the list is cut at the candidate cap and it must never be the one that is dropped.
+        if s.strategy == "baseline":
+            plans.append(
+                _plan(
+                    f"{decision_id}-Pj",
+                    "Switch to the optimized scheduler",
+                    "CP-SAT assignment, batching and congestion-aware routing.",
+                    [
+                        ActionModel(
+                            type="SET_STRATEGY",
+                            params={"name": "optimized"},
+                            rationale="Optimization beats greedy dispatch under load.",
+                        ),
+                    ],
+                )
+            )
         load = s.open_orders_by_zone
         hot = s.hot_zones[0] if s.hot_zones else None
         congested = s.congested_zones[0]["zone"] if s.congested_zones else None
@@ -377,21 +394,6 @@ class PlannerAgent:
                         ],
                     )
                 )
-        if s.strategy == "baseline":
-            plans.append(
-                _plan(
-                    f"{decision_id}-Pj",
-                    "Switch to the optimized scheduler",
-                    "CP-SAT assignment, batching and congestion-aware routing.",
-                    [
-                        ActionModel(
-                            type="SET_STRATEGY",
-                            params={"name": "optimized"},
-                            rationale="Optimization beats greedy dispatch under load.",
-                        ),
-                    ],
-                )
-            )
         if focus_zone and not congested and s.open_orders_by_zone.get(focus_zone, 0) >= 6:
             corridor = _corridor_between(world, focus_zone)
             if corridor:
