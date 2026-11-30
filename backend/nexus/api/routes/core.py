@@ -191,7 +191,7 @@ def strategies(rt: LiveRuntime = Depends(get_runtime)) -> list[dict[str, str]]:
 def benchmarks() -> dict[str, Any]:
     latest = RESULTS / "latest.json"
     if not latest.exists():
-        raise HTTPException(404, "no benchmark results yet — run `make bench`")
+        raise HTTPException(404, "no benchmark results yet, run `make bench`")
     return json.loads(latest.read_text(encoding="utf-8"))
 
 

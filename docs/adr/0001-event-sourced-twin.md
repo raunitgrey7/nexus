@@ -1,4 +1,4 @@
-# ADR 0001 — The twin is event-sourced
+# ADR 0001: The twin is event-sourced
 
 **Status:** accepted (2026-08-30)
 
@@ -20,5 +20,5 @@ them reproduce any state (`nexus/events/replay.py`).
 * Full audit trail with `origin` and `cause` on every event; plans are attributable end to end.
 * Replay and fork are first-class; determinism can be *tested* (`verify_replay`).
 * Observers are pure subscribers (WebSocket bridge, Prometheus, persistence sink).
-* Cost: every mutation goes through an event object and a handler (≈ 5–10 µs); the engine batches nothing, so large
+* Cost: every mutation goes through an event object and a handler (≈ 5 to 10 µs); the engine batches nothing, so large
   worlds pay for it in ticks/s. Ephemeral events keep the persisted log small.

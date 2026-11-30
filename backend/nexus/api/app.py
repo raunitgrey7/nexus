@@ -98,7 +98,7 @@ def create_app(
     runtime: LiveRuntime | None = None, autostart: bool = True, strategy: str = "optimized"
 ) -> FastAPI:
     app = FastAPI(
-        title="NEXUS — Autonomous Operations Intelligence",
+        title="NEXUS: Autonomous Operations Intelligence",
         version=__version__,
         description=(Path(__file__).resolve().parents[3] / "docs" / "API.md").read_text(encoding="utf-8")[
             :4000

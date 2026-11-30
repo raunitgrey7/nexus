@@ -1,7 +1,7 @@
 [project]
 name = "nexus-ops"
 version = "0.1.0"
-description = "NEXUS — AI-native digital twin & autonomous operations platform"
+description = "NEXUS: AI-native digital twin & autonomous operations platform"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "Apache-2.0" }

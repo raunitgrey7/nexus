@@ -45,7 +45,7 @@ export function ScenarioBuilder({ value, onChange, strategies }: Props) {
             options={[{ value: "", label: "+ add mutation" }, ...MUTATION_TYPES.map((t) => ({ value: t, label: t }))]}
           />
         </div>
-        {value.scenario.mutations.length === 0 && <div className="rounded border border-dashed border-border p-3 text-center text-[11px] text-dim">No mutations — the scenario equals the current world.</div>}
+        {value.scenario.mutations.length === 0 && <div className="rounded border border-dashed border-border p-3 text-center text-[11px] text-dim">No mutations yet, so the scenario equals the current world. Add one, or load a preset from the left.</div>}
         <ul className="flex flex-col gap-1.5">
           {value.scenario.mutations.map((m, i) => (
             <li key={i} className="rounded border border-border bg-bg/60 p-2">

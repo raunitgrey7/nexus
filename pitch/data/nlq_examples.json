@@ -16,7 +16,7 @@
   {
    "question": "What happens if order volume increases by 40%?",
    "intent": "whatif",
-   "answer": "Scenario “demand ×1.40”: demand ×1.40. Horizon 45 min, 2 strategies × 1 seed(s) simulated in 8.0s. Reference (no scenario, optimized): SLA breach 11.4%, avg fulfillment 6.9 min, throughput 444/h. optimized: SLA breach 54.9%, avg fulfillment 11.8 min, throughput 401/h, congestion 0.04. baseline: SLA breach 62.1%, avg fulfillment 16.0 min, throughput 349/h, congestion 0.04. Best strategy: optimized — SLA breach 54.9% vs 62.1% for baseline. Under this scenario the current strategy (optimized) projects an SLA breach of 54.9% (vs 11.4% today).",
+   "answer": "Scenario “demand ×1.40”: demand ×1.40. Horizon 45 min, 2 strategies × 1 seed(s) simulated in 8.0s. Reference (no scenario, optimized): SLA breach 11.4%, avg fulfillment 6.9 min, throughput 444/h. optimized: SLA breach 54.9%, avg fulfillment 11.8 min, throughput 401/h, congestion 0.04. baseline: SLA breach 62.1%, avg fulfillment 16.0 min, throughput 349/h, congestion 0.04. Best strategy: optimized, SLA breach 54.9% vs 62.1% for baseline. Under this scenario the current strategy (optimized) projects an SLA breach of 54.9% (vs 11.4% today).",
    "latency_ms": 7891.6,
    "note": "captured through the What-If engine directly (the NLQ wrapper hit a backend RecursionError in this run)"
   },

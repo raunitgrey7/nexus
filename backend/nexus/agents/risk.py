@@ -61,7 +61,7 @@ class RiskAgent:
                 RiskFinding(
                     kind="deadlock",
                     severity="high",
-                    message=f"Robots blocked for up to {max_wait:.0f} s; {stuck:.0f} stuck robot-seconds — deadlock pattern.",
+                    message=f"Robots blocked for up to {max_wait:.0f} s; {stuck:.0f} stuck robot-seconds, deadlock pattern.",
                 )
             )
         elif max_wait >= 25 or stuck > 150:
@@ -81,7 +81,7 @@ class RiskAgent:
                 RiskFinding(
                     kind="safety",
                     severity="high",
-                    message=f"Zones exceed 2× capacity for {overcap_share:.0%} of the horizon (peak {ratio:.1f}×) — safety policy violated.",
+                    message=f"Zones exceed 2× capacity for {overcap_share:.0%} of the horizon (peak {ratio:.1f}×), safety policy violated.",
                 )
             )
         elif overcap_share >= 0.01:
@@ -106,7 +106,7 @@ class RiskAgent:
                 RiskFinding(
                     kind="resource_exhaustion",
                     severity="high",
-                    message=f"A robot's battery drops to {min_batt:.0f}% — depletion risk.",
+                    message=f"A robot's battery drops to {min_batt:.0f}%, depletion risk.",
                 )
             )
         elif min_batt < 12:
@@ -122,7 +122,7 @@ class RiskAgent:
                 RiskFinding(
                     kind="resource_exhaustion",
                     severity="medium",
-                    message="Robots wait for chargers — charging capacity is saturated.",
+                    message="Robots wait for chargers: charging capacity is saturated.",
                 )
             )
         if d.get("stockouts", 0) > 0:
@@ -176,7 +176,7 @@ class RiskAgent:
                 RiskFinding(
                     kind="capacity",
                     severity="low",
-                    message="Fleet runs at >97% utilization — no slack for further disruptions.",
+                    message="Fleet runs at >97% utilization: no slack for further disruptions.",
                 )
             )
 

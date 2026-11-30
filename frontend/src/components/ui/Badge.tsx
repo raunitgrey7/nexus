@@ -31,7 +31,7 @@ export function Badge({ children, color = C.muted, variant = "soft", className =
 }
 
 export function RiskBadge({ level, className = "" }: { level: RiskLevel | string | null | undefined; className?: string }) {
-  if (!level) return <Badge className={className}>—</Badge>;
+  if (!level) return <Badge className={className}>-</Badge>;
   return (
     <Badge color={riskColor(level)} variant={level === "CRITICAL" ? "solid" : "soft"} className={className} pulse={level === "CRITICAL"}>
       {level}

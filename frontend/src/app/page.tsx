@@ -11,7 +11,7 @@ import { Legend } from "@/components/twin/Legend";
 import { RightPanel } from "@/components/twin/RightPanel";
 import { SimControls } from "@/components/twin/SimControls";
 import { Button } from "@/components/ui/Button";
-import { ErrorBanner, Loading } from "@/components/ui/State";
+import { ErrorBanner, Loading, WakingServer } from "@/components/ui/State";
 import { useTwinStore } from "@/store/twinStore";
 
 const TwinView3D = dynamic(() => import("@/components/twin/TwinView3D"), {
@@ -63,7 +63,8 @@ export default function LivePage() {
               <ErrorBanner message={worldError} onRetry={() => void loadWorld(true)} />
             </div>
           )}
-          {!world && worldLoading && <Loading label="Loading world" />}
+          {!world && worldLoading && <WakingServer label="Loading the warehouse" />}
+          {world && !world.grid && <Loading label="Loading the floor plan" />}
           {world?.grid && (viewMode === "3d" ? <TwinView3D /> : <TwinView2D world={world} live />)}
 
           {/* overlays */}

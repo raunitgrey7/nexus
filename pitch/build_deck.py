@@ -4,11 +4,11 @@
 
 Every number in the deck comes from a data source read at build time:
 
-* ``backend/benchmarks/results/latest.json`` (full benchmark) — or ``sample.json`` (generated on the fly from the
+* ``backend/benchmarks/results/latest.json`` (full benchmark), or ``sample.json`` (generated on the fly from the
   tiny scale when the full run is not available yet; charts are then labelled "sample run").
-* ``pitch/data/sweep.json`` and ``pitch/data/nlq_examples.json`` — produced by ``pitch/capture_measurements.py``
+* ``pitch/data/sweep.json`` and ``pitch/data/nlq_examples.json``, produced by ``pitch/capture_measurements.py``
   with the real engine (peak-hour capacity sweep, grounded console answers).
-* ``DEMO`` below — the numbers printed by ``uv run nexus demo`` on 2026-08-30 (calibrated small world, 10:30 peak,
+* ``DEMO`` below: the numbers printed by ``uv run nexus demo`` on 2026-08-30 (calibrated small world, 10:30 peak,
   ×1.2 surge, R07 motor fault).
 * Line counts are measured by walking the repository.
 
@@ -109,10 +109,10 @@ DEMO: dict[str, Any] = {
         ("Add 2 robots + batching", 3.1, 4.54, 546, "LOW", True),
         ("Reassign to R03 & R11, prioritise HIGH, route via C2", 36.3, 8.96, 446, "LOW", False),
         ("Enable batching (4 orders/trip) + deadline sequencing", 36.8, 8.52, 440, "LOW", False),
-        ("Do nothing (reference)", 39.4, 9.17, 438, "—", False),
-        ("Reassign released work to R03 & R11", 39.4, 9.17, 438, "—", False),
-        ("Spread released work over 4 robots + batching", 40.2, 9.00, 429, "—", False),
-        ("Prefer corridor C2 near hot zone C", 45.7, 10.13, 409, "—", False),
+        ("Do nothing (reference)", 39.4, 9.17, 438, "-", False),
+        ("Reassign released work to R03 & R11", 39.4, 9.17, 438, "-", False),
+        ("Spread released work over 4 robots + batching", 40.2, 9.00, 429, "-", False),
+        ("Prefer corridor C2 near hot zone C", 45.7, 10.13, 409, "-", False),
     ],
 }
 PERF: dict[str, Any] = {
@@ -150,7 +150,7 @@ def load_benchmark() -> tuple[dict[str, Any] | None, str]:
     if latest.exists():
         return json.loads(latest.read_text(encoding="utf-8")), "full benchmark run"
     if not sample.exists():
-        print("no benchmark results found — generating a tiny sample run …", flush=True)
+        print("no benchmark results found: generating a tiny sample run …", flush=True)
         try:
             subprocess.run(
                 [sys.executable, "-m", "benchmarks.run_benchmark", "--scale", "tiny", "--minutes", "20", "--seeds", "1",
@@ -192,14 +192,14 @@ def count_loc() -> dict[str, tuple[int, int]]:
         return lines, files
 
     out = {
-        "Python — engine, agents, API": walk([BACKEND / "nexus", BACKEND / "benchmarks"], {".py"}),
-        "Python — tests": walk([BACKEND / "tests"], {".py"}),
-        "TypeScript — twin UI": walk([ROOT / "frontend" / "src"], {".ts", ".tsx"}),
+        "Python: engine, agents, API": walk([BACKEND / "nexus", BACKEND / "benchmarks"], {".py"}),
+        "Python: tests": walk([BACKEND / "tests"], {".py"}),
+        "TypeScript: twin UI": walk([ROOT / "frontend" / "src"], {".ts", ".tsx"}),
         "Docs, ADRs, README": (
             walk([ROOT / "docs"], {".md"})[0] + walk([ROOT, BACKEND, ROOT / "frontend"], {".md"}, recursive=False)[0],
             walk([ROOT / "docs"], {".md"})[1] + walk([ROOT, BACKEND, ROOT / "frontend"], {".md"}, recursive=False)[1],
         ),
-        "Infra — compose, CI, Grafana, Docker": (
+        "Infra: compose, CI, Grafana, Docker": (
             walk([ROOT / "deploy", ROOT / ".github"], {".yml", ".yaml", ".json"})[0]
             + walk([ROOT], {".yml"}, recursive=False)[0]
             + sum(len([ln for ln in (d / "Dockerfile").read_text(errors="ignore").splitlines() if ln.strip()]) for d in (BACKEND, ROOT / "frontend") if (d / "Dockerfile").exists()),
@@ -271,7 +271,7 @@ def chart_demo_timeline() -> Path:
     ax0.axis("off")
     ax0.plot([0, 215], [0.45, 0.45], color=HEX["border"], lw=6, solid_capstyle="round")
     ax0.plot([145, 215], [0.45, 0.45], color=HEX["cyan"], lw=6, solid_capstyle="round", alpha=0.9)
-    # (event x, label x, above?) — labels are spread out and joined to their event with a leader line
+    # (event x, label x, above?): labels are spread out and joined to their event with a leader line
     events = [
         (0, 8, True, "08:00", "twin starts · 12 robots\n400 orders/h base demand", HEX["muted"]),
         (145, 112, False, "10:25", "demand surge ×1.2\nfor 60 min", HEX["amber"]),
@@ -287,7 +287,7 @@ def chart_demo_timeline() -> Path:
         ax0.plot([x], [0.45], marker="o", ms=11, color=color, mec=HEX["bg"], mew=2, zorder=5)
         ax0.text(xl, y_end + (0.06 if above else -0.06), f"{t}\n{label}", ha="center", va="bottom" if above else "top",
                  fontsize=8.5, color=color, linespacing=1.25)
-    ax0.set_title("The storyline — one simulated morning on the calibrated small warehouse", loc="left", fontsize=11, pad=4)
+    ax0.set_title("The storyline: one simulated morning on the calibrated small warehouse", loc="left", fontsize=11, pad=4)
     # --- outcome panel --------------------------------------------------------------------------
     labels = ["projected\n(do nothing)", "10:45", "11:00", "11:15", "11:30"]
     values = [DEMO["baseline_breach"]] + [v for _, v in DEMO["recovery"]]
@@ -320,7 +320,7 @@ def chart_candidates() -> Path:
     ax.grid(axis="y", visible=False)
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
-    ax.set_xlabel("projected SLA breach over the 60-minute horizon (%) — lower is better")
+    ax.set_xlabel("projected SLA breach over the 60-minute horizon (%), lower is better")
     ax.tick_params(axis="y", labelsize=9)
     ax.set_title("Every candidate simulated in a forked twin · recommended plan in green", loc="left", fontsize=10.5)
     fig.tight_layout()
@@ -451,7 +451,7 @@ def chart_capacity(sweep: dict[str, Any] | None) -> Path:
     ax.set_ylim(0, 85)
     _style_axes(ax, "projected SLA breach after 90 min (%)")
     ax.legend(fontsize=8.5, loc="upper left")
-    ax.set_title("The capacity cliff — same robots, same orders, different scheduler", loc="left", fontsize=10.5)
+    ax.set_title("The capacity cliff: same robots, same orders, different scheduler", loc="left", fontsize=10.5)
     fig.tight_layout()
     return _save(fig, "capacity")
 
@@ -601,7 +601,7 @@ def bullets(slide: Any, x: float, y: float, w: float, h: float, items: list[Any]
         p.space_after = Pt(spacing)
         p.line_spacing = line_spacing
         r0 = p.add_run()
-        r0.text = ("     " * level) + ("•  " if level == 0 else "–  ")
+        r0.text = ("     " * level) + ("•  " if level == 0 else "-  ")
         r0.font.color.rgb = bullet_color if level == 0 else MUTED
         r0.font.size = Pt(size)
         r0.font.bold = True
@@ -837,7 +837,7 @@ def doughnut(slide: Any, x: float, y: float, w: float, h: float, labels: list[st
 # slides
 # ---------------------------------------------------------------------------------------------------------------------
 def s_title(deck: Deck) -> None:
-    s = deck.bare("NEXUS — title", notes="Open on the name. One sentence: a virtual world that mirrors a physical operation, plus AI agents that understand, predict, simulate and optimize what happens inside it — and simulate before they act.")
+    s = deck.bare("NEXUS, title", notes="Open on the name. One sentence: a virtual world that mirrors a physical operation, plus AI agents that understand, predict, simulate and optimize what happens inside it, and simulate before they act.")
     bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.9), Inches(1.85), Inches(1.5), Inches(0.06))
     bar.fill.solid()
     bar.fill.fore_color.rgb = CYAN
@@ -846,7 +846,7 @@ def s_title(deck: Deck) -> None:
     text(s, 0.85, 2.0, 7.5, 1.4, "NEXUS", size=66, color=TEXT, bold=True)
     text(s, 0.9, 3.3, 7.6, 0.9, "AI-native Digital Twin & Autonomous Operations Platform", size=22, color=CYAN, bold=True)
     text(s, 0.9, 4.1, 7.4, 1.2,
-         "A virtual world that mirrors a physical operation — and AI agents that understand, predict, simulate and optimize what happens inside it. Before executing an action, NEXUS simulates it.",
+         "A virtual world that mirrors a physical operation, and AI agents that understand, predict, simulate and optimize what happens inside it. Before executing an action, NEXUS simulates it.",
          size=14, color=MUTED, line_spacing=1.2)
     cx = 0.9
     for label, color, cw in [("Simulate before execute", GREEN, 2.15), ("Local-first · no API keys", CYAN, 2.15), ("OR-Tools CP-SAT", VIOLET, 1.6), ("Apache-2.0", MUTED, 1.25)]:
@@ -909,7 +909,7 @@ def s_problem(deck: Deck) -> None:
                    notes="Three failure modes of today's operations software. The numbers at the bottom are from our own twin: one robot out of twelve at the peak is enough to put 39% of orders at risk within the hour if nobody acts.")
     cols = [
         ("Reactive", RED, ["A robot fails → an alert fires → whoever is on shift improvises.", "Every minute of delay compounds into missed SLAs; the recovery plan is invented under pressure."]),
-        ("Descriptive", AMBER, ["WMS and BI dashboards show what has happened — not what will happen next, nor what to do about it.", "Forecasts, if any, live in spreadsheets far from the floor."]),
+        ("Descriptive", AMBER, ["WMS and BI dashboards show what has happened, not what will happen next, nor what to do about it.", "Forecasts, if any, live in spreadsheets far from the floor."]),
         ("Untested", VIOLET, ["Interventions are executed on the real floor. The first time a plan is tried is in production.", "There is no way to compare alternatives before committing robots, people and inventory."]),
     ]
     for i, (title, color, lines) in enumerate(cols):
@@ -917,27 +917,27 @@ def s_problem(deck: Deck) -> None:
         panel(s, x, 1.6, 3.9, 3.0)
         text(s, x + 0.2, 1.75, 3.5, 0.5, title, size=18, color=color, bold=True)
         bullets(s, x + 0.15, 2.3, 3.6, 2.2, lines, size=12.5, bullet_color=color, spacing=6)
-    stat(s, 0.6, 4.95, 3.9, 1.75, "39.4%", "of orders projected late within the hour after one robot of twelve fails at the peak — if nobody acts", RED)
+    stat(s, 0.6, 4.95, 3.9, 1.75, "39.4%", "of orders projected late within the hour after one robot of twelve fails at the peak, if nobody acts", RED)
     stat(s, 4.7, 4.95, 3.9, 1.75, "+332%", "average fulfilment time without intervention (2.1 → 9.2 min)", AMBER)
-    stat(s, 8.8, 4.95, 3.9, 1.75, "18.8 s", "for NEXUS to evaluate 9 candidate plans and 21 task allocations in forked twins — and pick one", CYAN)
+    stat(s, 8.8, 4.95, 3.9, 1.75, "18.8 s", "for NEXUS to evaluate 9 candidate plans and 21 task allocations in forked twins, and pick one", CYAN)
 
 
 def s_normal_vs_nexus(deck: Deck) -> None:
-    s = deck.slide("The difference", "What a normal system says — and what NEXUS says",
+    s = deck.slide("The difference", "What a normal system says, and what NEXUS says",
                    notes="This is the exact operator briefing rendered by the platform on the demo incident. Every number is computed by simulating each candidate plan in a forked copy of the twin. The LLM only proposes candidates; mathematics disposes.")
     panel(s, 0.6, 1.6, 5.4, 4.6, "A normal system says")
     text(s, 0.85, 2.3, 5.0, 1.0, "Robot R07 offline.", size=30, color=MUTED, bold=True, font=MONO)
-    text(s, 0.85, 3.4, 4.9, 2.5, "…and a tile turns red. Tasks pile up in R07's zone, the SLA clock keeps running, and what happens next depends on whoever is on shift — with no way to know which reaction would actually help.",
+    text(s, 0.85, 3.4, 4.9, 2.5, "…and a tile turns red. Tasks pile up in R07's zone, the SLA clock keeps running, and what happens next depends on whoever is on shift, with no way to know which reaction would actually help.",
          size=13, color=MUTED, line_spacing=1.25)
     panel(s, 6.3, 1.6, 6.45, 4.6, "NEXUS says", line=CYAN)
     d = DEMO
     quote = [
         [("R07 failure (motor fault) will increase average order fulfilment time from ", {}), (f"{d['ft_now']} to {d['ft_nothing']} min", {"bold": True}),
-         (" over the next 60 minutes — projected SLA breach ", {}), (f"{d['baseline_breach']}%", {"bold": True, "color": RED}), (" without intervention.", {})],
+         (" over the next 60 minutes: projected SLA breach ", {}), (f"{d['baseline_breach']}%", {"bold": True, "color": RED}), (" without intervention.", {})],
         [("I evaluated ", {}), (f"{d['candidates']} candidate plans and {d['allocations']} task allocations", {"bold": True}), (f" in {d['total_s']} s.", {})],
-        [("Recommended plan #1 — Add 2 robots + batching. ", {"bold": True, "color": CYAN}), ("Estimated impact: SLA breach ", {}),
+        [("Recommended plan #1: Add 2 robots + batching. ", {"bold": True, "color": CYAN}), ("Estimated impact: SLA breach ", {}),
          (f"{d['baseline_breach']}% → {d['plan_breach']}%", {"bold": True, "color": GREEN}), (f", average fulfilment {d['ft_nothing']} → {d['ft_plan']} min, throughput {d['thr_nothing']} → {d['thr_plan']} orders/h.", {})],
-        [("Risk LOW", {"bold": True, "color": GREEN}), (f" (stable across {d['seeds']} seeds, σ {d['sigma_pct']}%); auto-approved — projected SLA breach improves by ≥ 2 pp.", {})],
+        [("Risk LOW", {"bold": True, "color": GREEN}), (f" (stable across {d['seeds']} seeds, σ {d['sigma_pct']}%); auto-approved, projected SLA breach improves by ≥ 2 pp.", {})],
     ]
     rich(s, 6.5, 2.05, 6.1, 4.0, quote, size=12.5, line_spacing=1.2, space_after=9)
     text(s, 0.6, 6.35, 12.1, 0.6, "Rendered from a decision record (nexus/agents/explain.py). Every number comes from simulating each candidate in a forked copy of the twin, scoring it with a multi-objective cost and risk-checking it. Numbers: `uv run nexus demo`, 2026-08-30.",
@@ -948,21 +948,21 @@ def s_vision(deck: Deck) -> None:
     s = deck.slide("The vision", "From screens into environments",
                    notes="AI is moving from chat windows into physical operations. Analysts name physical AI, multi-agent systems, spatial AI and digital twins as strategic themes. NEXUS's thesis: the digital twin is the operating system of physical AI.")
     bullets(s, 0.6, 1.6, 6.4, 3.6, [
-        ("The shift.", "AI is moving from answering questions on a screen to perceiving, reasoning and acting inside physical operations — warehouses, factories, hospitals, airports."),
+        ("The shift.", "AI is moving from answering questions on a screen to perceiving, reasoning and acting inside physical operations, warehouses, factories, hospitals, airports."),
         ("The gap.", "Robots and sensors produce the data; nobody turns it into safe, explainable decisions in real time."),
-        ("Analyst themes 2025–26.", "physical AI, multi-agent systems, domain-specific intelligence and spatial AI (strategic technology trends); digital twins, autonomous systems, logistics optimization and foundation models (smart-manufacturing roadmap); robotics, autonomous forklifts, inspection drones and digital twins (physical-AI briefs)."),
+        ("Analyst themes 2025 to 26.", "physical AI, multi-agent systems, domain-specific intelligence and spatial AI (strategic technology trends); digital twins, autonomous systems, logistics optimization and foundation models (smart-manufacturing roadmap); robotics, autonomous forklifts, inspection drones and digital twins (physical-AI briefs)."),
         ("The market.", "warehouse automation and industrial digital twins are multi-billion-dollar categories growing at double-digit rates; every site that adds robots needs an intelligence layer above the fleet manager."),
     ], size=12.5, spacing=8)
     panel(s, 7.3, 1.6, 5.45, 3.6, "NEXUS thesis", line=CYAN)
-    text(s, 7.5, 2.05, 5.05, 1.1, "The digital twin is the operating system of physical AI: the place where agents perceive, reason, simulate and act — safely.", size=14, color=TEXT, bold=True, line_spacing=1.2)
+    text(s, 7.5, 2.05, 5.05, 1.1, "The digital twin is the operating system of physical AI: the place where agents perceive, reason, simulate and act, safely.", size=14, color=TEXT, bold=True, line_spacing=1.2)
     bullets(s, 7.45, 3.2, 5.1, 1.9, [
-        ("Perceive —", "the twin knows where everything is, what is happening and what is supposed to happen."),
-        ("Reason —", "agents forecast, plan and explain in the operator's language."),
-        ("Act —", "only after simulation, risk assessment and policy or human approval."),
+        ("Perceive , ", "the twin knows where everything is, what is happening and what is supposed to happen."),
+        ("Reason , ", "agents forecast, plan and explain in the operator's language."),
+        ("Act , ", "only after simulation, risk assessment and policy or human approval."),
     ], size=11.5, spacing=5)
     for i, label in enumerate(["Physical AI", "Multi-agent systems", "Spatial AI", "Digital twins", "Autonomous systems", "Logistics optimization", "Foundation models", "Domain intelligence"]):
         chip(s, 0.6 + i * 1.53, 5.55, 1.45, label, CYAN if i % 2 == 0 else VIOLET, size=8.5)
-    text(s, 0.6, 6.15, 12.1, 0.6, "Themes as named in 2025–26 industry analyst publications (Gartner strategic technology trends; NIST smart-manufacturing roadmap; World Economic Forum physical-AI briefs). Market sizing is described qualitatively on purpose — figures differ by source.",
+    text(s, 0.6, 6.15, 12.1, 0.6, "Themes as named in 2025 to 26 industry analyst publications (Gartner strategic technology trends; NIST smart-manufacturing roadmap; World Economic Forum physical-AI briefs). Market sizing is described qualitatively on purpose, figures differ by source.",
          size=9.5, color=MUTED, italic=True)
 
 
@@ -1043,9 +1043,9 @@ def s_architecture(deck: Deck) -> None:
     arrow(s, 6.675, 4.48, 6.675, 4.85)
     box(s, 4.75, 5.9, 3.85, 0.7, "OPTIMIZATION ENGINE", "CP-SAT · Hungarian · GA · batching · EDF · routing policies", line=BLUE, color=BLUE, size=12, sub_size=9)
     arrow(s, 6.675, 5.55, 6.675, 5.9)
-    box(s, 0.6, 4.85, 3.85, 1.75, "PERSISTENCE & DATA", "PostgreSQL — events, snapshots, decisions, what-ifs · Redis fan-out · SQLite for tests · in-memory when unset", line=BORDER, size=12, sub_size=9)
+    box(s, 0.6, 4.85, 3.85, 1.75, "PERSISTENCE & DATA", "PostgreSQL, events, snapshots, decisions, what-ifs · Redis fan-out · SQLite for tests · in-memory when unset", line=BORDER, size=12, sub_size=9)
     box(s, 8.9, 4.85, 3.85, 1.75, "OBSERVABILITY & LLM", "Prometheus metrics · Grafana dashboard · OpenTelemetry tracing · Ollama (qwen2.5, local, optional)", line=BORDER, size=12, sub_size=9)
-    text(s, 0.6, 6.7, 12.1, 0.3, "docker compose: postgres · redis · backend · frontend · prometheus · grafana · ollama (profile)   —   everything runs on one laptop, no paid APIs.", size=9.5, color=MUTED)
+    text(s, 0.6, 6.7, 12.1, 0.3, "docker compose: postgres · redis · backend · frontend · prometheus · grafana · ollama (profile)  ,  everything runs on one laptop, no paid APIs.", size=9.5, color=MUTED)
 
 
 def s_twin(deck: Deck) -> None:
@@ -1067,8 +1067,8 @@ def s_twin(deck: Deck) -> None:
     header = ["scale", "robots", "storage zones", "docks", "chargers", "SKUs", "inventory", "orders/h", "grid", "shelves"]
     rows = [[sc, str(r), z, str(d), str(c), sk, inv, str(oph), g, f"{sh:,}"] for (sc, r, z, d, c, sk, inv, oph, g, sh, _w) in SCALES]
     table(s, 6.45, 1.55, 6.3, 2.35, header, rows, col_widths=[0.62, 0.55, 0.9, 0.5, 0.65, 0.5, 0.72, 0.62, 0.62, 0.62], size=9, header_size=8, right_cols=(1, 3, 4, 5, 6, 7, 9), highlight_rows={1: HEADER})
-    text(s, 6.45, 3.95, 6.3, 0.5, "Base demand × hourly profile (08:00–18:00 operating window). The small world is the calibrated demo: ≈ 4,000 orders/day, 12 robots, near capacity at the late-morning peak.", size=9.5, color=MUTED)
-    stat(s, 6.45, 4.6, 2.0, 1.1, "5 / 26 ms", "world fork (small / large) — pickle round-trip", CYAN, value_size=18)
+    text(s, 6.45, 3.95, 6.3, 0.5, "Base demand × hourly profile (08:00 to 18:00 operating window). The small world is the calibrated demo: ≈ 4,000 orders/day, 12 robots, near capacity at the late-morning peak.", size=9.5, color=MUTED)
+    stat(s, 6.45, 4.6, 2.0, 1.1, "5 / 26 ms", "world fork (small / large), pickle round-trip", CYAN, value_size=18)
     stat(s, 8.6, 4.6, 2.0, 1.1, "SHA-256", "deterministic digest of all behaviour-relevant state", VIOLET, value_size=18)
     stat(s, 10.75, 4.6, 2.0, 1.1, "2,400", "shelves · 150k units · 100 robots at large scale", AMBER, value_size=18)
     text(s, 0.6, 5.9, 12.1, 0.9, "Domain-agnostic by construction: the engine only knows entity shapes; a DomainModel (warehouse today) supplies the layout, demand and vocabulary. Spatial reasoning lives in a semantic graph derived from the world (R07 is_inside Zone C · Zone C adjacent_to C2 · ORD-8821 requires Shelf C-41).",
@@ -1077,19 +1077,19 @@ def s_twin(deck: Deck) -> None:
 
 def s_events(deck: Deck) -> None:
     s = deck.slide("Event-sourced world", "Everything is an event: replayable, idempotent, auditable",
-                   notes="Only the reducer mutates the world. Engines and agents emit events. Replay is a snapshot plus the external events; the deterministic engine regenerates the rest and the digest must match — this is tested.")
+                   notes="Only the reducer mutates the world. Engines and agents emit events. Replay is a snapshot plus the external events; the deterministic engine regenerates the rest and the digest must match, this is tested.")
     bullets(s, 0.6, 1.55, 6.3, 4.3, [
-        ("Typed, closed vocabulary.", "orders, tasks, robots, workers, infrastructure, inventory, demand, plans, system — every change has a type and a payload."),
+        ("Typed, closed vocabulary.", "orders, tasks, robots, workers, infrastructure, inventory, demand, plans, system, every change has a type and a payload."),
         ("Append-only, idempotent store.", "sequence numbers, idempotency keys for external commands (a retried command applies once), ring buffer for the live feed."),
         ("Reducer-only mutation.", "one pure function applies events to the world; engines and agents never poke at entities."),
         ("Replay = snapshot + external events.", "engine events are regenerated deterministically; the replayed world's digest equals the original (test gate)."),
-        ("Attribution.", "origin (engine · scenario · agent · user), cause (plan id) and key on every event — an audit trail for free."),
+        ("Attribution.", "origin (engine · scenario · agent · user), cause (plan id) and key on every event, an audit trail for free."),
         ("Ephemeral kinematics.", "per-tick movement events are streamed to observers but not persisted; the engine reproduces them."),
     ], size=12, spacing=6)
     flow = [
         ("Engine · agents · users emit", MUTED),
-        ("Event store — seq, idempotency key, ring buffer", VIOLET),
-        ("Reducer — pure, the only writer", CYAN),
+        ("Event store: seq, idempotency key, ring buffer", VIOLET),
+        ("Reducer: pure, the only writer", CYAN),
         ("World state", TEXT),
         ("Bus → UI · persistence · metrics", GREEN),
     ]
@@ -1108,12 +1108,12 @@ def s_simulation(deck: Deck, bench: dict[str, Any] | None, label: str) -> None:
                    notes="The engine is a discrete-time lockstep simulation with a fixed order of operations. Determinism is what makes forks, replays and benchmarks trustworthy. Speed: thousands of simulated seconds per wall second.")
     panel(s, 0.6, 1.55, 5.7, 4.6, "One tick, in order")
     steps = [
-        ("1", "Order arrivals — Poisson × hourly profile; Zipf SKU popularity creates natural hot zones"),
-        ("2", "Faults — scheduled scenario events + seeded spontaneous failures"),
+        ("1", "Order arrivals: Poisson × hourly profile; Zipf SKU popularity creates natural hot zones"),
+        ("2", "Faults: scheduled scenario events + seeded spontaneous failures"),
         ("3", "Recoveries and worker delays expire"),
         ("4", "Inventory replenishment (every 5 min)"),
-        ("5", "Strategy decisions — assignments, batching, routing, charging"),
-        ("6", "Robot kinematics in id order — move (congestion slows), pick, unload, charge, battery"),
+        ("5", "Strategy decisions: assignments, batching, routing, charging"),
+        ("6", "Robot kinematics in id order: move (congestion slows), pick, unload, charge, battery"),
         ("7", "Hooks (history recorder, agents) · TICK with utilization & congestion stats"),
     ]
     for i, (n, t) in enumerate(steps):
@@ -1145,10 +1145,10 @@ def s_optimization(deck: Deck) -> None:
     ], size=10.5, spacing=6)
     panel(s, 8.8, 1.55, 3.95, 3.7, "Levers the agents pull")
     bullets(s, 8.9, 1.95, 3.8, 3.2, [
-        ("Batching —", "2–4 orders per trip clustered by zone proximity, deadline-aware."),
-        ("Weighted EDF —", "sequence by deadline slack over priority weight."),
-        ("Routing policies —", "avoid zones, prefer corridors, soft capacities, with expiry."),
-        ("Pre-emptive charging —", "robots charge before exhaustion, never a quarter of the fleet at once."),
+        ("Batching , ", "2 to 4 orders per trip clustered by zone proximity, deadline-aware."),
+        ("Weighted EDF , ", "sequence by deadline slack over priority weight."),
+        ("Routing policies , ", "avoid zones, prefer corridors, soft capacities, with expiry."),
+        ("Pre-emptive charging , ", "robots charge before exhaustion, never a quarter of the fleet at once."),
     ], size=10.5, spacing=6)
     stat(s, 0.6, 5.45, 3.95, 1.3, "~420 → ~600+/h", "capacity of 12 robots: naive dispatch vs optimized scheduler (peak sweep)", CYAN, value_size=18)
     stat(s, 4.7, 5.45, 3.95, 1.3, "0.4% vs 48%", "SLA breach at 504 orders/h: optimized vs baseline (90 min, same seed)", GREEN, value_size=18)
@@ -1156,20 +1156,20 @@ def s_optimization(deck: Deck) -> None:
 
 
 def s_forecasting(deck: Deck) -> None:
-    s = deck.slide("Forecasting", "NEXUS does not just respond — it anticipates",
+    s = deck.slide("Forecasting", "NEXUS does not just respond, it anticipates",
                    notes="Four forecasters run every simulated minute: demand, battery, congestion and bottlenecks. They feed the planner prompt, the risk agent and the UI. Milliseconds, deterministic.")
     cards = [
         (0.6, 1.55, "Demand", CYAN, ["Holt-Winters (additive, damped) over per-minute arrivals, blended with the twin's demand-profile prior", "15-minute buckets with prediction intervals; trend; capacity/h from fleet × task duration; projected utilization"]),
         (6.7, 1.55, "Battery", GREEN, ["per robot: drain rate from history vs remaining workload → predicted exhaustion minutes", "charger ETA via pathfinding; risk high if exhaustion < ETA + 10 min", "\"Send R04 to charging after its current task (exhaustion in 23 min, charger 4 min away)\""]),
         (0.6, 3.75, "Congestion", AMBER, ["per zone: robots inside + en route + the wave of open orders that require the zone (Little's law) + history trend", "projected load vs capacity, ETA to congestion, drivers (\"14 open orders require Zone C\")"]),
-        (6.7, 3.75, "Bottlenecks", RED, ["rules with severities 0–1: zone load, dock queues, charger saturation, failed robots, hot-SKU stock-outs, loader delays, demand vs capacity, backlog age", "each with a concrete recommendation: \"Pre-position inventory in Zone B\", \"+2 robots or enable batching\""]),
+        (6.7, 3.75, "Bottlenecks", RED, ["rules with severities 0 to 1: zone load, dock queues, charger saturation, failed robots, hot-SKU stock-outs, loader delays, demand vs capacity, backlog age", "each with a concrete recommendation: \"Pre-position inventory in Zone B\", \"+2 robots or enable batching\""]),
     ]
     for x, y, title, color, lines in cards:
         panel(s, x, y, 6.05, 2.05)
         text(s, x + 0.2, y + 0.12, 3, 0.35, title, size=14, color=color, bold=True)
         bullets(s, x + 0.15, y + 0.5, 5.8, 1.55, lines, size=10.5, bullet_color=color, spacing=3)
     panel(s, 0.6, 5.95, 9.0, 0.95, fill=PANEL2)
-    text(s, 0.75, 6.02, 8.7, 0.85, "“Demand rising to ~419 orders/h (+23%) over the next 90 min; projected utilization 1.32 — above capacity. Zone F congestion +325% expected: 4.2 robots vs capacity 3. Recommended: +3 robots or enable batching to lift capacity to ~636 orders/h.” — Forecast.summary, small world, 09:30 after an R07 failure",
+    text(s, 0.75, 6.02, 8.7, 0.85, "“Demand rising to ~419 orders/h (+23%) over the next 90 min; projected utilization 1.32, above capacity. Zone F congestion +325% expected: 4.2 robots vs capacity 3. Recommended: +3 robots or enable batching to lift capacity to ~636 orders/h.”, Forecast.summary, small world, 09:30 after an R07 failure",
          size=9.5, color=MUTED, italic=True, line_spacing=1.15)
     stat(s, 9.8, 5.95, 2.95, 0.95, "3.5 / 8.8 ms", "full forecast, small / large world", CYAN, value_size=17)
 
@@ -1209,7 +1209,7 @@ def s_agents(deck: Deck) -> None:
     arrow(s, x_start, y_mid, x_start, 3.5, color=MUTED, width=1.25)
     panel(s, 0.6, 5.45, 12.15, 1.4, fill=PANEL2)
     bullets(s, 0.75, 5.55, 11.9, 1.3, [
-        ("Decision record.", f"situation, baseline, every candidate with simulation + risk + rank, approval, explanation, timings — {DEMO['candidates']} plans / {DEMO['allocations']} allocations in {DEMO['total_s']} s on the demo incident (planning {DEMO['planning_ms']} ms · simulation {DEMO['simulation_s']} s · risk {DEMO['risk_s']} s)."),
+        ("Decision record.", f"situation, baseline, every candidate with simulation + risk + rank, approval, explanation, timings, {DEMO['candidates']} plans / {DEMO['allocations']} allocations in {DEMO['total_s']} s on the demo incident (planning {DEMO['planning_ms']} ms · simulation {DEMO['simulation_s']} s · risk {DEMO['risk_s']} s)."),
         ("Autopilot.", "failures, closures, blockages and demand changes trigger a decision (15-minute cooldown) in a background thread while the twin keeps ticking; benchmark strategies ai_planner and nexus_full run this loop inside the simulation."),
     ], size=10.5, spacing=4)
 
@@ -1232,7 +1232,7 @@ def s_safety(deck: Deck) -> None:
         ["safety", "zones over 2× capacity ≥ 5% of horizon · ≥ 1% · transient", "high · medium · low"],
         ["resource exhaustion", "battery < 5% · < 12% · charger starvation · stock-outs", "high · medium · low"],
         ["regression", "breach worse than doing nothing · throughput −5% · congestion +50%", "high · medium · low"],
-        ["capacity", "utilization > 97% — no slack", "low"],
+        ["capacity", "utilization > 97%: no slack", "low"],
         ["instability", "σ of breach across seeds > 5% · > 2.5% · else", "high · medium · info"],
     ]
     table(s, 6.15, 1.55, 6.6, 3.35, header, rows, col_widths=[1.5, 3.55, 1.55], size=9.5, header_size=9)
@@ -1247,9 +1247,9 @@ def s_spatial(deck: Deck) -> None:
     bullets(s, 0.6, 1.55, 5.9, 4.6, [
         ("Relations.", "is_inside · adjacent_to · located_in · requires · requires_zone · assigned_to · serves · charging_at · unloading_at"),
         ("Queries.", "entities in a zone, orders requiring a zone, zone-level routes (BFS honouring closures), per-zone load, relations of any entity"),
-        ("Used by the planner —", "nearest helpers by zone hops from a failed robot; spare neighbour zones for inventory repositioning; corridors adjacent to hot zones"),
-        ("Used by the risk agent and the console —", "\"Zone C congestion accounts for ~61% of predicted delay\"-style attribution grounded in the graph"),
-        ("Grid + graph.", "the occupancy grid (A*, congestion, blockages) and the semantic graph are two views of one world — geometry for robots, semantics for agents and people"),
+        ("Used by the planner , ", "nearest helpers by zone hops from a failed robot; spare neighbour zones for inventory repositioning; corridors adjacent to hot zones"),
+        ("Used by the risk agent and the console , ", "\"Zone C congestion accounts for ~61% of predicted delay\"-style attribution grounded in the graph"),
+        ("Grid + graph.", "the occupancy grid (A*, congestion, blockages) and the semantic graph are two views of one world, geometry for robots, semantics for agents and people"),
     ], size=11.5, spacing=7)
     panel(s, 6.8, 1.55, 5.95, 4.6, "Semantic graph (excerpt)")
     zones = {"A": (7.3, 2.6), "B": (9.3, 2.6), "C": (11.3, 2.6), "D": (7.3, 4.6), "E": (9.3, 4.6), "F": (11.3, 4.6)}
@@ -1265,7 +1265,7 @@ def s_spatial(deck: Deck) -> None:
 
 
 def s_whatif(deck: Deck, sweep: dict[str, Any] | None) -> None:
-    s = deck.slide("What-If engine", "Ask about one future, get four back — compared",
+    s = deck.slide("What-If engine", "Ask about one future, get four back, compared",
                    notes="A scenario is a list of typed mutations applied to a forked world; each strategy runs it in parallel; results are compared on the shared KPIs and scored with the optimization objective. Twelve presets, or any question in the console.")
     panel(s, 0.6, 1.55, 6.1, 2.35, "How it works")
     bullets(s, 0.7, 1.95, 5.9, 1.95, [
@@ -1281,16 +1281,16 @@ def s_whatif(deck: Deck, sweep: dict[str, Any] | None) -> None:
     image(s, path, 6.95, 1.5, w=5.8)
     if vals:
         v = list(vals.values())
-        text(s, 6.95, 5.85, 5.8, 1.0, f"Under the same peak demand, the R07 failure costs the naive scheduler {v[1] - v[0]:.0f} pp of SLA breach and the optimized scheduler {v[3] - v[2]:.1f} pp — resilience is a scheduling property, not only a hardware count.", size=10.5, color=MUTED, line_spacing=1.2)
+        text(s, 6.95, 5.85, 5.8, 1.0, f"Under the same peak demand, the R07 failure costs the naive scheduler {v[1] - v[0]:.0f} pp of SLA breach and the optimized scheduler {v[3] - v[2]:.1f} pp, resilience is a scheduling property, not only a hardware count.", size=10.5, color=MUTED, line_spacing=1.2)
 
 
 def s_console(deck: Deck, nlq: dict[str, Any] | None) -> None:
     s = deck.slide("Natural-language console", "Ask the operation. Get grounded numbers, not vibes.",
-                   notes="Every answer is computed by the engine — attribution, forecast, what-if, entity lookup — then optionally rewritten by the local LLM, which is discarded if it changes a number. These examples were captured from a run with the LLM off.")
+                   notes="Every answer is computed by the engine, attribution, forecast, what-if, entity lookup, then optionally rewritten by the local LLM, which is discarded if it changes a number. These examples were captured from a run with the LLM off.")
     examples = [e for e in ((nlq or {}).get("examples") or []) if "could not complete" not in e.get("answer", "")]
     if len(examples) < 4:
         examples.append({"question": "What happens if order volume increases by 40%?", "intent": "whatif",
-                         "answer": "Runs the scenario through the What-If engine (current strategy vs optimized vs nexus_full over the horizon) and answers with the measured SLA breach, fulfilment and throughput per strategy — see the What-If slide for the measured comparison.",
+                         "answer": "Runs the scenario through the What-If engine (current strategy vs optimized vs nexus_full over the horizon) and answers with the measured SLA breach, fulfilment and throughput per strategy, see the What-If slide for the measured comparison.",
                          "latency_ms": 0})
     if not examples:
         examples = [{"question": q, "intent": i, "answer": "(run pitch/capture_measurements.py to capture the grounded answer)", "latency_ms": 0} for q, i in (
@@ -1316,7 +1316,7 @@ def s_ui(deck: Deck) -> None:
                    notes="The UI is a Next.js + Three.js twin: instanced shelves, congestion-tinted zones, robots coloured by status with their remaining paths, a KPI bar, fault injection, and the decision drawer. Seven pages; works fully offline in mock mode.")
     header = ["route", "what it shows"]
     rows = [
-        ["/", "Live Twin — 3D/2D view, KPI bar, sim controls (play · pause · step · speed · reset · autopilot), events/robots/orders/zones panel, fault injection, Decide now"],
+        ["/", "Live Twin: 3D/2D view, KPI bar, sim controls (play · pause · step · speed · reset · autopilot), events/robots/orders/zones panel, fault injection, Decide now"],
         ["/decisions", "situation · baseline vs candidates (recommended highlighted) · actions with rationale · risk findings · approve / reject / execute · timeline chart · timings · LLM badge"],
         ["/whatif", "preset cards · scenario builder (mutation vocabulary) · async runs · comparison table · KPI bars · timelines · best strategy · narrative"],
         ["/forecast", "demand band chart · capacity vs forecast · projected utilization · battery table · congestion bars · bottleneck list"],
@@ -1371,13 +1371,13 @@ def s_bench_ft(deck: Deck, bench: dict[str, Any], label: str) -> None:
 
 def s_bench_table(deck: Deck, bench: dict[str, Any], label: str) -> None:
     s = deck.slide("Benchmarks III", "The full picture: every KPI, every strategy",
-                   notes="Left: the summary table straight from the benchmark runner. Right: a normalised radar — each axis is scaled so that the best strategy scores 1.")
+                   notes="Left: the summary table straight from the benchmark runner. Right: a normalised radar, each axis is scaled so that the best strategy scores 1.")
     rows = bench["summary_table"]
     header = ["scale", "strategy", "breach", "Δ vs base", "avg ft", "p95", "thr/h", "util", "cong.", "t/s"]
     body = []
     hl = {}
     for i, r in enumerate(rows):
-        body.append([r["scale"], r["strategy"], f"{r['sla_breach_pct']:.2f}%", (f"{r['sla_breach_vs_baseline_pct']:+.2f} pp" if r.get("sla_breach_vs_baseline_pct") is not None else "—"),
+        body.append([r["scale"], r["strategy"], f"{r['sla_breach_pct']:.2f}%", (f"{r['sla_breach_vs_baseline_pct']:+.2f} pp" if r.get("sla_breach_vs_baseline_pct") is not None else ", "),
                      f"{r['avg_fulfillment_min']:.2f}", f"{r['p95_fulfillment_min']:.2f}", f"{r['throughput_per_hour']:.0f}", f"{r['robot_utilization_pct']:.0f}%", f"{r['congestion_index']:.2f}", f"{r['ticks_per_second']:,.0f}"])
         if r["strategy"] == "nexus_full":
             hl[i] = HEADER
@@ -1397,9 +1397,9 @@ def s_capacity(deck: Deck, sweep: dict[str, Any] | None) -> None:
     bullets(s, 8.55, 1.9, 4.1, 4.4, [
         ("A queueing cliff.", "past capacity, backlog and lateness explode; below it, SLAs are trivially met."),
         ("Same robots, same orders.", "the only difference between the two solid lines is the scheduler."),
-        ("Batching ≈ 2× capacity.", "2–4 orders per trip amortise travel — the single biggest lever before buying hardware."),
+        ("Batching ≈ 2× capacity.", "2 to 4 orders per trip amortise travel, the single biggest lever before buying hardware."),
         ("Resilience.", "dashed lines add an R07 failure at +30 min; the optimized scheduler absorbs it until the cliff."),
-        ("Design consequence.", "the benchmark's incident schedule is set where the naive scheduler is near its cliff — that is where decisions matter."),
+        ("Design consequence.", "the benchmark's incident schedule is set where the naive scheduler is near its cliff, that is where decisions matter."),
     ], size=10.5, spacing=6)
     text(s, 0.6, 6.5, 7.6, 0.4, (sweep or {}).get("description", ""), size=8.5, color=MUTED, italic=True)
 
@@ -1410,14 +1410,14 @@ def s_quality(deck: Deck) -> None:
     tests = PERF["tests"]
     labels = [f"{k} ({v})" for k, v in tests.items()]
     doughnut(s, 0.4, 1.45, 6.0, 4.3, labels, list(tests.values()), [CYAN, VIOLET, GREEN, AMBER, BLUE, RED, MUTED, RGBColor(0x38, 0xBD, 0xF8), RGBColor(0xF4, 0x72, 0xB6)])
-    text(s, 0.6, 5.7, 5.8, 0.4, f"{sum(tests.values())} tests in 9 files — share by area", size=10, color=MUTED, align=PP_ALIGN.CENTER)
+    text(s, 0.6, 5.7, 5.8, 0.4, f"{sum(tests.values())} tests in 9 files, share by area", size=10, color=MUTED, align=PP_ALIGN.CENTER)
     bullets(s, 6.7, 1.55, 6.05, 4.3, [
         ("Determinism gates.", "same seed ⇒ identical digest · fork continues identically · replay from snapshot + external events reproduces the digest."),
         ("Static quality.", "ruff (lint + format) and mypy clean across 87 source files; TypeScript strict, ESLint clean."),
         ("CI (GitHub Actions).", "backend: ruff · mypy · pytest with coverage · determinism smoke · micro-benchmark; frontend: lint · typecheck · build; docker: both images."),
         ("Contract-first API.", "pydantic schemas → OpenAPI → TypeScript mirrors; WebSocket frames documented."),
         ("Operations.", f"Docker Compose stack (7 services), Prometheus metrics + Grafana dashboard, OpenTelemetry tracing, PostgreSQL persistence; backend image {PERF['docker_gb']} GB."),
-        ("Local-first.", "everything — including the LLM — runs on one laptop with zero paid APIs."),
+        ("Local-first.", "everything, including the LLM, runs on one laptop with zero paid APIs."),
     ], size=11, spacing=6)
     for i, (v, l) in enumerate([("92", "tests passing"), ("87", "typed source files"), ("3", "CI jobs"), ("7", "compose services")]):
         stat(s, 0.6 + i * 3.06, 6.1, 2.9, 0.8, v, l, CYAN, value_size=18)
@@ -1426,7 +1426,7 @@ def s_quality(deck: Deck) -> None:
 def s_stack(deck: Deck, loc: dict[str, tuple[int, int]]) -> None:
     s = deck.slide("Tech stack", "Free, open, and measured: what the platform is made of",
                    notes="Line counts are measured by walking the repository at build time. The entire stack costs nothing to run.")
-    labels = [f"{k} — {v[0]:,} lines" for k, v in loc.items()]
+    labels = [f"{k}: {v[0]:,} lines" for k, v in loc.items()]
     doughnut(s, 0.4, 1.45, 6.4, 4.4, labels, [v[0] for v in loc.values()], [CYAN, VIOLET, GREEN, AMBER, BLUE])
     total = sum(v[0] for v in loc.values())
     files = sum(v[1] for v in loc.values())
@@ -1443,7 +1443,7 @@ def s_stack(deck: Deck, loc: dict[str, tuple[int, int]]) -> None:
         ["Ops", "Docker Compose · Prometheus · Grafana · OpenTelemetry · GitHub Actions · uv"],
     ]
     table(s, 7.05, 1.5, 5.7, 4.3, header, rows, col_widths=[1.65, 4.05], size=9.5, header_size=9)
-    stat(s, 7.05, 6.0, 2.75, 0.85, "₹0 / $0", "to run the whole stack — no paid APIs", GREEN, value_size=18)
+    stat(s, 7.05, 6.0, 2.75, 0.85, "₹0 / $0", "to run the whole stack, no paid APIs", GREEN, value_size=18)
     stat(s, 9.95, 6.0, 2.8, 0.85, "Apache-2.0", "open-source licence", CYAN, value_size=18)
 
 
@@ -1474,7 +1474,7 @@ def s_business(deck: Deck) -> None:
     s = deck.slide("Business model & go-to-market", "Pilot → platform per site → domain packs",
                    notes="Land with a pilot on one site using historical events; expand to a per-site platform subscription; grow through domain packs and integrations. Buyers are operations leaders, 3PLs and robotics integrators who already own the fleets.")
     phases = [
-        ("1 · PILOT", "twin of one site · replay historical events · benchmark the four strategies · 8–12 weeks · fixed fee", CYAN),
+        ("1 · PILOT", "twin of one site · replay historical events · benchmark the four strategies · 8 to 12 weeks · fixed fee", CYAN),
         ("2 · PLATFORM", "live twin + agents + what-if per site · subscription tiered by robots and zones · on-prem or VPC", GREEN),
         ("3 · DOMAIN PACKS", "factory, hospital, airport models · WMS / fleet-manager connectors · simulator bridges", VIOLET),
         ("4 · ENTERPRISE", "multi-site, SSO / RBAC / audit, local LLM, SLAs · OEM licensing to WMS and robotics vendors", AMBER),
@@ -1497,40 +1497,40 @@ def s_business(deck: Deck) -> None:
         ("Pilot:", "fixed project fee; deliverable = calibrated twin + benchmark report + decision log."),
         ("Platform:", "per site per month, tiered by fleet size (≤ 25 · ≤ 100 · > 100 robots) and zones."),
         ("Packs & integrations:", "priced per connector / domain model; simulator bridges as add-ons."),
-        ("Why it sticks:", "the twin accumulates the site's history, calibration and playbooks — switching cost grows with every incident handled."),
-        ("Cost base:", "no per-token API fees — local models and open-source solvers keep gross margin high."),
+        ("Why it sticks:", "the twin accumulates the site's history, calibration and playbooks, switching cost grows with every incident handled."),
+        ("Cost base:", "no per-token API fees: local models and open-source solvers keep gross margin high."),
     ], size=10.5, spacing=5)
 
 
 def s_competition(deck: Deck) -> None:
     s = deck.slide("Competitive landscape", "No one else closes the loop from prediction to action",
-                   notes="Dashboards describe, fleet managers execute, simulation tools plan offline, LLM copilots chat. NEXUS is the layer that connects prediction, simulation, optimization and safe execution — and it runs locally.")
+                   notes="Dashboards describe, fleet managers execute, simulation tools plan offline, LLM copilots chat. NEXUS is the layer that connects prediction, simulation, optimization and safe execution, and it runs locally.")
     header = ["", "live twin", "predicts", "simulates before acting", "optimizes (OR)", "safety & approval", "explains in language", "local-first"]
     rows = [
-        ["WMS / BI dashboards", "partial", "–", "–", "–", "–", "–", "✓"],
-        ["Robot fleet managers (vendor)", "✓ (own fleet)", "–", "–", "partial", "partial", "–", "✓"],
-        ["Discrete-event simulation tools", "–", "offline", "offline", "partial", "–", "–", "✓"],
-        ["Generic LLM copilots", "–", "–", "–", "–", "–", "✓", "rarely"],
+        ["WMS / BI dashboards", "partial", "-", "-", "-", "-", "-", "✓"],
+        ["Robot fleet managers (vendor)", "✓ (own fleet)", "-", "-", "partial", "partial", "-", "✓"],
+        ["Discrete-event simulation tools", "-", "offline", "offline", "partial", "-", "-", "✓"],
+        ["Generic LLM copilots", "-", "-", "-", "-", "-", "✓", "rarely"],
         ["NEXUS", "✓", "✓", "✓", "✓", "✓", "✓", "✓"],
     ]
     table(s, 0.6, 1.6, 12.15, 3.6, header, rows, col_widths=[2.75, 1.25, 1.1, 1.75, 1.35, 1.45, 1.4, 1.1], size=10.5, header_size=9, right_cols=(), highlight_rows={4: RGBColor(0x0F, 0x2A, 0x20)})
     bullets(s, 0.6, 5.45, 12.15, 1.4, [
-        ("Position:", "the intelligence layer above the fleet manager and the WMS — vendor-neutral, integrating through events rather than replacing what a site already runs."),
+        ("Position:", "the intelligence layer above the fleet manager and the WMS, vendor-neutral, integrating through events rather than replacing what a site already runs."),
         ("Moat:", "the calibrated twin + the decision log + domain playbooks; determinism and simulation-first safety are architectural, not features that can be bolted onto a dashboard."),
     ], size=11, spacing=5)
 
 
 def s_roadmap(deck: Deck) -> None:
     s = deck.slide("Roadmap", "13 milestones shipped; next: real robots, more worlds",
-                   notes="M0–M13 are done and in the repository. Next quarters: simulator bridges, reinforcement-learning dispatch policies, factory and hospital domain packs, multi-site, and enterprise hardening.")
+                   notes="M0 to M13 are done and in the repository. Next quarters: simulator bridges, reinforcement-learning dispatch policies, factory and hospital domain packs, multi-site, and enterprise hardening.")
     done = ["M0 Foundation", "M1 Twin core", "M2 Event engine", "M3 Simulation", "M4 Optimization", "M5 Forecasting", "M6 Agent runtime", "M7 What-If", "M8 API & ops", "M9 Twin UI", "M10 Benchmarks", "M11 Docs & ADRs", "M12 Ship", "M13 Pitch deck"]
-    text(s, 0.6, 1.5, 6, 0.3, "SHIPPED — August 2026", size=10, color=GREEN, bold=True)
+    text(s, 0.6, 1.5, 6, 0.3, "SHIPPED: August 2026", size=10, color=GREEN, bold=True)
     for i, m in enumerate(done):
         chip(s, 0.6 + (i % 7) * 1.74, 1.85 + (i // 7) * 0.45, 1.66, m, GREEN, h=0.36, size=8.5)
     cols = [
-        ("NEXT 3 MONTHS", CYAN, ["Historical-event ingestion: replay a real site's WMS / fleet logs into the twin", "Calibration harness: measure simulation fidelity against realised KPIs", "Webots / Gazebo bridge: robots in a physics simulator driven by NEXUS plans", "Design-partner pilots (2–3 sites)"]),
-        ("3–9 MONTHS", VIOLET, ["Reinforcement-learning dispatch policy trained inside the twin, benchmarked against CP-SAT", "Factory and hospital domain packs (DomainModel)", "WMS and fleet-manager connectors; Isaac Sim bridge", "Multi-site twins with shared inventory"]),
-        ("9–18 MONTHS", AMBER, ["Enterprise: SSO, RBAC, audit export, SLAs", "Fine-tuned local planner model on the decision log", "Marketplace of playbooks and domain packs", "OEM licensing to WMS / robotics vendors"]),
+        ("NEXT 3 MONTHS", CYAN, ["Historical-event ingestion: replay a real site's WMS / fleet logs into the twin", "Calibration harness: measure simulation fidelity against realised KPIs", "Webots / Gazebo bridge: robots in a physics simulator driven by NEXUS plans", "Design-partner pilots (2 to 3 sites)"]),
+        ("3 to 9 MONTHS", VIOLET, ["Reinforcement-learning dispatch policy trained inside the twin, benchmarked against CP-SAT", "Factory and hospital domain packs (DomainModel)", "WMS and fleet-manager connectors; Isaac Sim bridge", "Multi-site twins with shared inventory"]),
+        ("9 to 18 MONTHS", AMBER, ["Enterprise: SSO, RBAC, audit export, SLAs", "Fine-tuned local planner model on the decision log", "Marketplace of playbooks and domain packs", "OEM licensing to WMS / robotics vendors"]),
     ]
     for i, (title, color, items) in enumerate(cols):
         x = 0.6 + i * 4.1
@@ -1545,7 +1545,7 @@ def s_team(deck: Deck) -> None:
     steps = [
         ("SHERRY", "Personal AI OS", "execute tasks for a human", MUTED),
         ("SENTINEL", "AI incident investigation", "diagnose failures in software infrastructure", BLUE),
-        ("AEGIS", "AI cybersecurity investigation", "detect threats — 100% detection / 2% FPR on a reproducible benchmark", VIOLET),
+        ("AEGIS", "AI cybersecurity investigation", "detect threats, 100% detection / 2% FPR on a reproducible benchmark", VIOLET),
         ("NEXUS", "Digital twin & autonomous operations", "predict · simulate · optimize physical reality", CYAN),
     ]
     for i, (name, what, line, color) in enumerate(steps):
@@ -1554,7 +1554,7 @@ def s_team(deck: Deck) -> None:
         if i < 3:
             arrow(s, x + 2.9, 2.575, x + 3.08, 2.575)
     text(s, 0.6, 3.6, 12.1, 0.4, "AI operating systems → AI infrastructure → AI security → AI physical intelligence", size=12, color=MUTED, italic=True, align=PP_ALIGN.CENTER)
-    panel(s, 0.6, 4.2, 12.15, 2.65, "Raunit Thakur — AI engineer")
+    panel(s, 0.6, 4.2, 12.15, 2.65, "Raunit Thakur, AI engineer")
     bullets(s, 0.75, 4.6, 11.9, 2.2, [
         ("Systems + AI:", "event-sourced deterministic simulation, operations research (CP-SAT, Hungarian, GA), forecasting, multi-agent runtimes with structured LLM output, real-time UIs (Three.js), production tooling (Docker, CI, observability)."),
         ("Working style:", "benchmark-first, local-first, zero-API-key architectures; every claim reproducible with one command."),
@@ -1567,8 +1567,8 @@ def s_ask(deck: Deck) -> None:
     s = deck.slide("The ask", "Help NEXUS meet its first real robots",
                    notes="Three concrete asks: pilots, backing for the physical bridges, and advisors. Everything shown runs on a laptop today; the next step is a real site.")
     asks = [
-        ("DESIGN PARTNERS", "2–3 warehouse / 3PL sites with robot fleets for calibrated pilots: replay history, benchmark strategies, run what-ifs on real questions", CYAN),
-        ("PRE-SEED SUPPORT", "12–18 months of runway for simulator bridges (Webots / Gazebo / Isaac), fleet-manager connectors and domain packs", GREEN),
+        ("DESIGN PARTNERS", "2 to 3 warehouse / 3PL sites with robot fleets for calibrated pilots: replay history, benchmark strategies, run what-ifs on real questions", CYAN),
+        ("PRE-SEED SUPPORT", "12 to 18 months of runway for simulator bridges (Webots / Gazebo / Isaac), fleet-manager connectors and domain packs", GREEN),
         ("ADVISORS", "robotics, warehouse operations and supply-chain leaders who have lived through the incidents NEXUS is built for", VIOLET),
     ]
     for i, (title, sub, color) in enumerate(asks):
@@ -1587,7 +1587,7 @@ def s_appendix_kpis(deck: Deck) -> None:
     header = ["KPI", "definition"]
     rows = [
         ["Avg fulfilment time", "mean(delivered_at − created_at) over delivered orders"],
-        ["SLA breach (projected)", "late delivered + open-overdue orders over delivered + open — the headline number"],
+        ["SLA breach (projected)", "late delivered + open-overdue orders over delivered + open, the headline number"],
         ["Throughput", "delivered orders per simulated hour"],
         ["Robot utilization", "share of robot-ticks in a productive state (moving to pick / deliver, picking, unloading)"],
         ["Congestion index", "mean over ticks of Σ zones max(0, robots_in_zone − capacity)"],

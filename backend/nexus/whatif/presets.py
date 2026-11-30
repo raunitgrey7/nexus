@@ -14,7 +14,7 @@ PRESETS: list[WhatIfPreset] = [
         id="demand-plus-40",
         name="Demand +40%",
         question="What happens if order volume increases by 40%?",
-        description="Sustained demand increase — tests capacity headroom and the value of batching.",
+        description="Sustained demand increase: tests capacity headroom and the value of batching.",
         scenario=_s(
             "Demand +40%",
             "Order arrival rate ×1.4",
@@ -25,7 +25,7 @@ PRESETS: list[WhatIfPreset] = [
         id="demand-double-30",
         name="Demand doubles for 30 min",
         question="What if demand doubles for the next 30 minutes?",
-        description="A short burst — tests backlog recovery.",
+        description="A short burst: tests backlog recovery.",
         scenario=_s(
             "Demand burst ×2",
             "30-minute burst",
@@ -50,7 +50,7 @@ PRESETS: list[WhatIfPreset] = [
         id="remove-2-robots",
         name="Remove 2 robots",
         question="What if we remove two robots?",
-        description="Fleet reduction — is the operation still within SLA?",
+        description="Fleet reduction: is the operation still within SLA?",
         scenario=_s(
             "Remove 2 robots",
             "Two robots withdrawn",
@@ -61,7 +61,7 @@ PRESETS: list[WhatIfPreset] = [
         id="add-2-robots",
         name="Add 2 robots",
         question="What if we add two robots?",
-        description="Fleet expansion — the marginal value of hardware.",
+        description="Fleet expansion: the marginal value of hardware.",
         scenario=_s(
             "Add 2 robots",
             "Two robots added at the charging bay",
@@ -72,7 +72,7 @@ PRESETS: list[WhatIfPreset] = [
         id="zone-b-closed",
         name="Zone B inaccessible",
         question="What if Zone B is inaccessible for an hour?",
-        description="A storage zone closes (spill, maintenance) — orders needing it stall unless inventory is elsewhere.",
+        description="A storage zone closes (spill, maintenance), orders needing it stall unless inventory is elsewhere.",
         scenario=_s(
             "Zone B closed",
             "Closed for 60 min",

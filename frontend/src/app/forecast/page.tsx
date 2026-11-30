@@ -110,7 +110,7 @@ export default function ForecastPage() {
                   <Tooltip
                     {...TOOLTIP_STYLE}
                     formatter={(v: unknown, name: unknown) => {
-                      if (Array.isArray(v)) return [`${fixed(Number(v[0]))} – ${fixed(Number(v[1]))}`, "band"];
+                      if (Array.isArray(v)) return [`${fixed(Number(v[0]))} to ${fixed(Number(v[1]))}`, "band"];
                       return [typeof v === "number" ? fixed(v) : String(v), String(name)];
                     }}
                   />
@@ -169,10 +169,10 @@ export default function ForecastPage() {
                             <Badge color={robotColor(b.status)}>{b.status}</Badge>
                           </Td>
                           <Td align="right" className={b.predicted_exhaustion_min !== null && b.predicted_exhaustion_min < 20 ? "text-bad" : "text-muted"}>
-                            {b.predicted_exhaustion_min === null ? "—" : `${fixed(b.predicted_exhaustion_min, 0)} min`}
+                            {b.predicted_exhaustion_min === null ? "-" : `${fixed(b.predicted_exhaustion_min, 0)} min`}
                           </Td>
                           <Td align="right" className="text-muted">
-                            {b.charger_eta_min === null ? "—" : `${fixed(b.charger_eta_min, 0)} min`}
+                            {b.charger_eta_min === null ? "-" : `${fixed(b.charger_eta_min, 0)} min`}
                           </Td>
                           <Td>
                             <Badge color={lmhColor(b.risk)}>{b.risk}</Badge>

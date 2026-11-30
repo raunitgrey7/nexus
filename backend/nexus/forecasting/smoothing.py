@@ -9,7 +9,7 @@ length, ``h`` horizon step, ``φ`` trend damping (``φ = 1`` is the classic unda
 * Simple exponential smoothing (SES): ``L_t = α·x_t + (1−α)·L_{t−1}``; forecast ``x̂_{T+h} = L_T``.
 * Holt's linear trend (damped): ``L_t = α·x_t + (1−α)(L_{t−1} + φ·b_{t−1})``,
   ``b_t = β(L_t − L_{t−1}) + (1−β)·φ·b_{t−1}``; forecast ``x̂_{T+h} = L_T + (φ + φ² + … + φ^h)·b_T``.
-* Additive Holt–Winters: ``L_t = α(x_t − s_{t−m}) + (1−α)(L_{t−1} + φ·b_{t−1})``,
+* Additive Holt to Winters: ``L_t = α(x_t − s_{t−m}) + (1−α)(L_{t−1} + φ·b_{t−1})``,
   ``b_t`` as above, ``s_t = γ(x_t − L_t) + (1−γ)·s_{t−m}``;
   forecast ``x̂_{T+h} = L_T + (Σ_{i≤h} φ^i)·b_T + s_{T−m+((h−1) mod m)+1}``.
   Initialisation: ``L_0`` = mean of the first season, ``b_0`` = (mean of season 2 − mean of season 1)/m,
@@ -84,7 +84,7 @@ def holt_winters_fit(
     phi: float = 1.0,
     nonnegative: bool = False,
 ) -> tuple[list[float], list[float], str]:
-    """Additive Holt–Winters with graceful degradation.
+    """Additive Holt to Winters with graceful degradation.
 
     Returns ``(forecast, fitted, method)`` where ``method`` records which model actually ran:
     ``"holt-winters"`` (≥ 2 full seasons), ``"holt-linear"`` (≥ 4 points) or ``"ses"``.
@@ -136,7 +136,7 @@ def holt_winters(
     phi: float = 1.0,
     nonnegative: bool = False,
 ) -> list[float]:
-    """Additive Holt–Winters forecast for ``horizon`` steps (see module docstring for formulas)."""
+    """Additive Holt to Winters forecast for ``horizon`` steps (see module docstring for formulas)."""
     return holt_winters_fit(series, season_length, alpha, beta, gamma, horizon, phi, nonnegative)[0]
 
 

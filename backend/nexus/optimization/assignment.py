@@ -3,10 +3,10 @@
 **Cost model.** For every (robot *r*, batch *b*) pair we estimate the trip:
 
 * exact walking distance from the robot to the nearest pick of the batch (BFS distance field from
-  the robot's cell — one BFS per robot, reused for every batch — never an A* per pair),
+  the robot's cell, one BFS per robot, reused for every batch, never an A* per pair),
 * nearest-neighbour tour over the remaining picks and the closest open dock (Manhattan × 1.25 detour),
 * predicted finish tick ⇒ predicted lateness per order vs its deadline,
-* battery need (with the engine's reserve factor) — infeasible if the robot cannot make it,
+* battery need (with the engine's reserve factor), infeasible if the robot cannot make it,
 * congestion of the zones the trip touches (``max(0, occupancy − capacity) / capacity``),
 * the active routing policy sampled at the pick cells.
 

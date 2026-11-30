@@ -2,14 +2,14 @@
 
 Every change to the world is an :class:`Event`. Events are:
 
-* **typed** — :class:`EventType` is closed; unknown types are rejected by the reducer.
-* **ordered** — ``seq`` is assigned by the store; ``tick`` is simulated time.
-* **attributed** — ``origin`` says who produced it (``engine``, ``scenario``, ``agent``, ``user``).
+* **typed**: :class:`EventType` is closed; unknown types are rejected by the reducer.
+* **ordered**: ``seq`` is assigned by the store; ``tick`` is simulated time.
+* **attributed**: ``origin`` says who produced it (``engine``, ``scenario``, ``agent``, ``user``).
   Non-engine events are the *external inputs* a replay must re-inject; engine events are regenerated
   deterministically.
-* **optionally ephemeral** — high-frequency kinematic events are streamed to observers but not
+* **optionally ephemeral**: high-frequency kinematic events are streamed to observers but not
   persisted (the engine reproduces them on replay).
-* **idempotent** — an optional ``key`` lets the store drop duplicate deliveries of the same command.
+* **idempotent**: an optional ``key`` lets the store drop duplicate deliveries of the same command.
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ class EventType(StrEnum):
     # policy / demand
     DEMAND_CHANGED = "DEMAND_CHANGED"
     CONFIG_CHANGED = "CONFIG_CHANGED"
-    # plans (informational — the actions they contain are separate events)
+    # plans (informational: the actions they contain are separate events)
     PLAN_PROPOSED = "PLAN_PROPOSED"
     PLAN_APPROVED = "PLAN_APPROVED"
     PLAN_REJECTED = "PLAN_REJECTED"

@@ -130,12 +130,12 @@ function ZonePlane({ zone, map, occupancy, closed }: { zone: ZoneModel; map: Map
   const ratio = zone.capacity > 0 ? occupancy / zone.capacity : 0;
   const congested = zone.kind === "storage" || zone.kind === "corridor";
   const tint = closed ? C.bad : congested ? congestionTint(ratio) : zone.kind === "dock" ? C.warn : C.good;
-  const opacity = closed ? 0.28 : congested ? 0.06 + Math.min(0.3, ratio * 0.2) : 0.05;
+  const opacity = closed ? 0.3 : congested ? 0.1 + Math.min(0.32, ratio * 0.22) : 0.09;
   const isBig = zone.kind === "storage";
   const labelTex = useMemo(
     () =>
       makeTextTexture(isBig ? zone.id : zone.kind === "corridor" ? zone.id : zone.name.toUpperCase(), {
-        color: isBig ? "rgba(230,237,243,0.55)" : "rgba(139,152,165,0.7)",
+        color: isBig ? "rgba(240,246,252,0.92)" : "rgba(170,182,194,0.9)",
         size: isBig ? 64 : 26,
         width: 256,
         height: 96,
@@ -171,7 +171,7 @@ function ZonePlane({ zone, map, occupancy, closed }: { zone: ZoneModel; map: Map
         rotation-z={zone.kind === "corridor" && h > w ? Math.PI / 2 : 0}
       >
         <planeGeometry args={[labelW, labelW * 0.375]} />
-        <meshBasicMaterial map={labelTex} transparent depthWrite={false} opacity={isBig ? 0.85 : 1} />
+        <meshBasicMaterial map={labelTex} transparent depthWrite={false} opacity={1} />
       </mesh>
       {congested && ratio >= 1 && (
         <mesh rotation-x={-Math.PI / 2} position={[0, 0.032, 0]}>
@@ -198,23 +198,23 @@ function StaticWorld({ world, map }: { world: WorldSnapshot; map: Mapper }) {
       {/* floor */}
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.01, 0]} receiveShadow>
         <planeGeometry args={[grid.width + 6, grid.height + 6]} />
-        <meshStandardMaterial color="#0c1016" roughness={1} />
+        <meshStandardMaterial color="#111924" roughness={1} />
       </mesh>
       <Grid
         position={[0, 0.005, 0]}
         args={[grid.width, grid.height]}
         cellSize={1}
         cellThickness={0.5}
-        cellColor="#18202a"
+        cellColor="#1d2733"
         sectionSize={10}
         sectionThickness={0.9}
-        sectionColor="#243040"
+        sectionColor="#2e3d50"
         fadeDistance={260}
         fadeStrength={1}
         infiniteGrid={false}
       />
-      <Instanced cells={shelves} map={map} size={[0.86, 1.1, 0.86]} color="#334155" y={0.55} />
-      <Instanced cells={walls} map={map} size={[1, 1.6, 1]} color="#1f2933" y={0.8} />
+      <Instanced cells={shelves} map={map} size={[0.86, 1.1, 0.86]} color="#4a6285" y={0.55} />
+      <Instanced cells={walls} map={map} size={[1, 1.6, 1]} color="#2a3644" y={0.8} />
       <Instanced cells={staging} map={map} size={[0.96, 0.02, 0.96]} color="#141b24" y={0.01} />
       <Instanced cells={conveyors} map={map} size={[1, 0.25, 1]} color="#2a3644" emissive="#22d3ee" emissiveIntensity={0.08} y={0.125} />
       <Instanced cells={blocked} map={map} size={[0.9, 0.5, 0.9]} color={C.bad} emissive={C.bad} emissiveIntensity={0.7} y={0.25} opacity={0.85} />
@@ -291,9 +291,9 @@ function RobotEntity({ id, map }: { id: string; map: Mapper }) {
     }
     if (body.current) {
       body.current.emissiveIntensity =
-        r.status === "failed" ? 0.5 + 0.6 * Math.abs(Math.sin(state.clock.elapsedTime * 5)) : r.status === "idle" ? 0.15 : 0.45;
+        r.status === "failed" ? 0.6 + 0.6 * Math.abs(Math.sin(state.clock.elapsedTime * 5)) : r.status === "idle" ? 0.3 : 0.7;
     }
-    if (glow.current) glow.current.opacity = r.status === "failed" ? 0.25 + 0.35 * Math.abs(Math.sin(state.clock.elapsedTime * 5)) : 0.3;
+    if (glow.current) glow.current.opacity = r.status === "failed" ? 0.35 + 0.45 * Math.abs(Math.sin(state.clock.elapsedTime * 5)) : 0.42;
     // remaining path polyline (world coordinates)
     const attr = line.geometry.getAttribute("position") as THREE.BufferAttribute;
     const arr = attr.array as Float32Array;
@@ -325,16 +325,16 @@ function RobotEntity({ id, map }: { id: string; map: Mapper }) {
   return (
     <>
       <group ref={group} onClick={onClick}>
-        <mesh position={[0, 0.5, 0]} castShadow>
-          <capsuleGeometry args={[0.27, 0.42, 4, 12]} />
+        <mesh position={[0, 0.62, 0]} castShadow>
+          <capsuleGeometry args={[0.36, 0.5, 4, 14]} />
           <meshStandardMaterial ref={body} color="#8b98a5" emissive="#8b98a5" emissiveIntensity={0.3} roughness={0.35} metalness={0.25} />
         </mesh>
-        <sprite position={[0, 0.2, 0]} scale={[1.9, 1.9, 1]}>
+        <sprite position={[0, 0.2, 0]} scale={[2.8, 2.8, 1]}>
           <spriteMaterial ref={glow} map={getGlowTexture()} transparent opacity={0.3} depthWrite={false} blending={THREE.AdditiveBlending} color="#8b98a5" />
         </sprite>
-        <primitive object={label} position={[0, 1.45, 0]} />
+        <primitive object={label} position={[0, 1.85, 0]} />
         <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.04, 0]} visible={false}>
-          <ringGeometry args={[0.55, 0.72, 40]} />
+          <ringGeometry args={[0.7, 0.95, 40]} />
           <meshBasicMaterial color="#e6edf3" transparent opacity={0.9} depthWrite={false} />
         </mesh>
       </group>
@@ -365,15 +365,17 @@ function CameraRig({ width, height }: { width: number; height: number }) {
     const persp = camera as THREE.PerspectiveCamera;
     const fov = (persp.fov * Math.PI) / 180;
     const aspect = persp.aspect || 1.6;
-    const dist = Math.max(height / 2 / Math.tan(fov / 2), width / 2 / Math.tan(fov / 2) / aspect) * 1.12;
-    persp.position.set(0, dist * 0.82, dist * 0.62);
+    const dist = Math.max(height / 2 / Math.tan(fov / 2), width / 2 / Math.tan(fov / 2) / aspect) * 1.18;
+    // aim a little in front of the centre so the front row clears the fault bar and legend overlays
+    const off = height * 0.09;
+    persp.position.set(0, dist * 0.82, dist * 0.62 + off);
     persp.near = 0.5;
     persp.far = dist * 8;
     persp.updateProjectionMatrix();
-    persp.lookAt(0, 0, 0);
+    persp.lookAt(0, 0, off);
     const ctl = controls as OrbitControlsImpl | null;
     if (ctl) {
-      ctl.target.set(0, 0, 0);
+      ctl.target.set(0, 0, off);
       ctl.update();
     }
   }, [camera, controls, width, height, fitNonce]);
@@ -401,8 +403,8 @@ export default function TwinView3D() {
     >
       <color attach="background" args={["#0a0d12"]} />
       <fog attach="fog" args={["#0a0d12", 140, 420]} />
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[40, 80, 30]} intensity={1.3} />
+      <ambientLight intensity={1.25} />
+      <directionalLight position={[40, 80, 30]} intensity={1.7} />
       <directionalLight position={[-40, 40, -30]} intensity={0.4} color="#22d3ee" />
       <StaticWorld world={world} map={map} />
       <ZoneLayer zones={zones} map={map} />

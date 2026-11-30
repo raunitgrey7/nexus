@@ -1,4 +1,4 @@
-# ADR 0005 — Simulate before execute
+# ADR 0005: Simulate before execute
 
 **Status:** accepted (2026-08-30)
 
@@ -18,7 +18,7 @@ The same executor applies plans to forks and to the live world, so the evaluatio
 
 ## Consequences
 
-* Every decision carries projected KPIs, deltas versus doing nothing, diagnostics and a risk report — explanations are
+* Every decision carries projected KPIs, deltas versus doing nothing, diagnostics and a risk report, explanations are
   quantitative by construction.
 * Decision latency is bounded by `candidates × horizon / workers` (seconds on a laptop for the small scale), so horizon
   and candidate count are configurable and simulation jobs run in a process pool (ADR 0006).

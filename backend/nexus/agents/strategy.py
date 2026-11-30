@@ -1,9 +1,9 @@
 """Agentic scheduling strategies used in benchmarks and the live twin.
 
-* ``ai_planner`` — the optimized scheduler plus a periodic (and event-triggered) planning cycle in which
+* ``ai_planner``: the optimized scheduler plus a periodic (and event-triggered) planning cycle in which
   the Planner agent proposes plans and the top-ranked playbook plan is executed **without** simulation
   (an "LLM-assisted" operator).
-* ``nexus_full`` — the complete NEXUS loop: candidates are simulated in forked worlds over a short
+* ``nexus_full``: the complete NEXUS loop: candidates are simulated in forked worlds over a short
   horizon, risk-gated, and only the best-scoring plan (if it beats doing nothing) is executed.
 
 Both are deterministic when the LLM is disabled (the default in benchmarks).

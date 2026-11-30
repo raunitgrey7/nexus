@@ -31,7 +31,7 @@ def main() -> int:
         delta = (
             f"{r['sla_breach_vs_baseline_pct']:+.2f} pp"
             if r["sla_breach_vs_baseline_pct"] is not None
-            else "—"
+            else ", "
         )
         lines.append(
             f"| {r['scale']} | `{r['strategy']}` | **{r['sla_breach_pct']:.2f}%** | {delta} | {r['avg_fulfillment_min']:.2f} min | "

@@ -2,7 +2,27 @@
 
 All notable changes to NEXUS are documented here. The format follows Keep a Changelog; versions follow SemVer.
 
-## [0.1.0] — 2026-08-30
+## [Unreleased]: 2026-11-30
+
+Clarity release: the same engine, far easier to understand on a first visit.
+
+### Added
+- Guided demo in the control room: a welcome card that explains the idea in three steps, then a five-step walk
+  through the real engine (ordinary warehouse, R07 failure plus 40% demand, decision, evidence, execution). Every
+  number it shows comes from the decision record the backend actually computes.
+- A Guide button in the top bar, a one-line plain-language description of every page, and tooltips that define each
+  KPI.
+- A one-sentence plain summary at the top of every decision, and link-preview metadata with a preview image.
+- An honest loading state that says the free-tier server is waking up instead of showing an empty screen.
+
+### Changed
+- 3D twin readability: brighter shelves and floor, legible zone letters, larger robots and labels, and a camera
+  framing that keeps the loading docks clear of the overlays.
+- Clearer control labels ("Break something", "Ask NEXUS to decide") and empty states that offer the next action.
+- README rewritten around what NEXUS is, how to see it in two minutes, and one real, reproducible decision.
+- Wording pass across the UI, backend messages and docs.
+
+## [0.1.0]: 2026-08-30
 
 First public release.
 

@@ -1,4 +1,4 @@
-# NEXUS — Build Roadmap
+# NEXUS: Build Roadmap
 
 > AI-native Digital Twin & Autonomous Operations Platform.
 > This file is the single source of truth for milestones. A milestone is checked off only when its
@@ -49,7 +49,7 @@
 
 ## Strategies benchmarked
 
-1. `baseline`   — FIFO orders, nearest-idle-robot assignment, shortest path.
-2. `optimized`  — CP-SAT assignment (multi-objective), congestion-aware routing, EDF sequencing.
-3. `ai_planner` — Planner agent (LLM or deterministic fallback) chooses strategy parameters + reprioritisation; heuristic execution.
-4. `nexus_full` — Planner → Optimizer → simulate K candidate plans in forked worlds → Risk → pick best → Execute.
+1. `baseline`  : FIFO orders, nearest-idle-robot assignment, shortest path.
+2. `optimized` : CP-SAT assignment (multi-objective), congestion-aware routing, EDF sequencing.
+3. `ai_planner`: Planner agent (LLM or deterministic fallback) chooses strategy parameters + reprioritisation; heuristic execution.
+4. `nexus_full`: Planner → Optimizer → simulate K candidate plans in forked worlds → Risk → pick best → Execute.

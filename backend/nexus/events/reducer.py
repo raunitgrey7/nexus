@@ -1,6 +1,6 @@
 """The reducer: ``apply(world, event)`` is the only code path that mutates a world.
 
-Handlers are small, total (they never raise on stale state — they log and skip), and free of I/O
+Handlers are small, total (they never raise on stale state, they log and skip), and free of I/O
 and randomness. That is what makes replay and forks trustworthy.
 """
 

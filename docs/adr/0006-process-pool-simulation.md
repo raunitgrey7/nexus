@@ -1,10 +1,10 @@
-# ADR 0006 — Simulation jobs run in a process pool
+# ADR 0006: Simulation jobs run in a process pool
 
 **Status:** accepted (2026-08-30)
 
 ## Context
 
-The engine is pure Python and CPU-bound; threads do not parallelise it (GIL). A decision evaluates 6–10 candidates plus
+The engine is pure Python and CPU-bound; threads do not parallelise it (GIL). A decision evaluates 6 to 10 candidates plus
 stability re-runs; a what-if evaluates several strategies × seeds. Sequential evaluation would make the platform feel
 slow exactly when it matters (during an incident).
 

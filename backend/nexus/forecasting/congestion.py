@@ -1,7 +1,7 @@
 """Zone congestion forecasting.
 
 Mean zone occupancy follows Little's law (``L = λ·W``) and is small for every zone; congestion in a
-warehouse is a *clustering* phenomenon — robots converge on the same aisles because the dispatcher
+warehouse is a *clustering* phenomenon: robots converge on the same aisles because the dispatcher
 hands out the oldest orders to every idle robot in the same tick, and busy robots are already en
 route. The forecast therefore estimates the **peak** concurrent occupancy over the next few minutes::
 

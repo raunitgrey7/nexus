@@ -1,4 +1,4 @@
-# ADR 0002 — Deterministic lockstep simulation
+# ADR 0002: Deterministic lockstep simulation
 
 **Status:** accepted (2026-08-30)
 

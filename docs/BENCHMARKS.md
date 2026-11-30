@@ -29,9 +29,9 @@ All strategies see identical worlds (same seed, same orders, same incidents). KP
 
 ## Strategies
 
-1. `baseline` — FIFO orders, nearest idle robot, plain A*.
-2. `optimized` — CP-SAT assignment (OR-Tools), order batching, deadline sequencing, congestion-aware routing.
-3. `ai_planner` — `optimized` + Planner agent playbooks executed without simulation.
-4. `nexus_full` — `optimized` + Planner + simulate-before-execute on forked worlds + risk gate.
+1. `baseline`: FIFO orders, nearest idle robot, plain A*.
+2. `optimized`: CP-SAT assignment (OR-Tools), order batching, deadline sequencing, congestion-aware routing.
+3. `ai_planner`: `optimized` + Planner agent playbooks executed without simulation.
+4. `nexus_full`: `optimized` + Planner + simulate-before-execute on forked worlds + risk gate.
 
 Reproduce: `cd backend && uv run python -m benchmarks.run_benchmark --scale small medium large --minutes 120 --seeds 3`.

@@ -46,7 +46,7 @@ export function RobotsTable() {
                 <Td>
                   <BatteryBar value={r.battery} />
                 </Td>
-                <Td className="num text-muted">{r.task_id ?? <span className="text-dim">—</span>}</Td>
+                <Td className="num text-muted">{r.task_id ?? <span className="text-dim">-</span>}</Td>
                 <Td className="num text-muted">{r.zone_id}</Td>
                 <Td align="right" className="text-muted">
                   {r.load}/{r.capacity}

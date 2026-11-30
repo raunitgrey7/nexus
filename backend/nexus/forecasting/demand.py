@@ -3,7 +3,7 @@
 Per simulated minute ``m`` of the horizon::
 
     prior(m)    = demand.rate_per_tick(hour(t₀+m), t₀+m) · ticks_per_minute      (profile, bursts, multiplier)
-    learned(m)  = Holt–Winters / Holt forecast of the observed per-minute arrival series
+    learned(m)  = Holt to Winters / Holt forecast of the observed per-minute arrival series
     forecast(m) = (1 − w)·prior(m) + w·learned(m),      w = 0.5 · min(1, n_samples / 120)
 
 so with no history the forecast *is* the profile, and after two hours of observation half of the

@@ -28,8 +28,8 @@ Notation: `x_t` observation, `L_t` level, `b_t` trend, `s_t` seasonal, `m` seaso
   Initialisation: `L_0` = mean of the first season, `b_0` = (mean of season 2 − mean of season 1)/m, `s_i` = average
   deviation of position `i` from its season mean.
 
-`holt_winters_fit` degrades gracefully — Holt-Winters with ≥ 2 full seasons, Holt's linear trend with ≥ 4 points, SES
-otherwise — and reports which model ran. `prediction_interval(residuals, z)` gives `z · RMSE`.
+`holt_winters_fit` degrades gracefully, Holt-Winters with ≥ 2 full seasons, Holt's linear trend with ≥ 4 points, SES
+otherwise, and reports which model ran. `prediction_interval(residuals, z)` gives `z · RMSE`.
 
 ## Demand (`demand.py`)
 
@@ -44,8 +44,8 @@ forecast(m) = (1 − w)·prior(m) + w·learned(m),      w = 0.5 · min(1, n_samp
 With no history the forecast *is* the profile; after two hours half of the weight sits on what actually happened.
 Buckets (15 min) carry an ≈80 % prediction interval combining Poisson noise with the model's residual error:
 `half_width = 1.28 · sqrt(expected + (w · σ_resid · bucket_minutes)²)`. Capacity is derived from the twin's own
-throughput — `capacity/h = effective_robots · 3600 / mean_task_seconds · orders_per_task`, with
-`effective_robots = operational − ½·(charging or heading to charge)` — giving `projected_utilization`, a
+throughput, `capacity/h = effective_robots · 3600 / mean_task_seconds · orders_per_task`, with
+`effective_robots = operational − ½·(charging or heading to charge)`, giving `projected_utilization`, a
 `rising/flat/falling` trend (±10 % vs the last 15 minutes) and a confidence that grows with history and shrinks with the
 horizon.
 
@@ -70,7 +70,7 @@ else `low`. Recommendations read like "Send R04 to charging after current task (
 
 ## Congestion (`congestion.py`)
 
-Mean occupancy (Little's law, `L = λ·W`) is small for every zone; congestion is a *clustering* phenomenon — robots converge
+Mean occupancy (Little's law, `L = λ·W`) is small for every zone; congestion is a *clustering* phenomenon, robots converge
 because the dispatcher hands out the oldest orders to every idle robot in the same tick. The forecast therefore estimates
 the **peak** concurrent occupancy over the next minutes:
 
@@ -106,8 +106,8 @@ Zone B and stagger dispatch", "+2 robots or enable batching (3 orders/trip) to l
 ## The Forecaster (`forecaster.py`)
 
 `Forecaster(horizon_min=90, congestion_horizon_min=30, bucket_min=15).forecast(world, history, pathfinder)` composes the
-four parts into a `Forecast` (schema in `nexus/api/schemas.py`) with a deterministic 2–4 sentence summary, e.g.
-*"Demand rising to ~419 orders/h (+23%) over the next 90 min; projected utilization 1.32 — above capacity. Zone F
+four parts into a `Forecast` (schema in `nexus/api/schemas.py`) with a deterministic 2 to 4 sentence summary, e.g.
+*"Demand rising to ~419 orders/h (+23%) over the next 90 min; projected utilization 1.32, above capacity. Zone F
 congestion +325% expected in ~0 min: 4.2 robots vs capacity 3 (5 open orders require Zone F). R04 predicted to exhaust in
 23 min; charger 4 min away."* `quick()` skips exact path distances and the SKU scan for the once-a-minute live loop.
 The Operations Manager runs a forecast at the start of every decision and the planner prompt includes its summary.

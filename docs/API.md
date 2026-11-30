@@ -7,7 +7,7 @@ All bodies are JSON. Shapes are defined once in `backend/nexus/api/schemas.py` (
 
 ## Conventions
 
-* `tick` — integer simulated seconds since the world epoch (`sim_time` is the ISO timestamp).
+* `tick`: integer simulated seconds since the world epoch (`sim_time` is the ISO timestamp).
 * Cells are `[x, y]` integer pairs; the origin is bottom-left; `grid.rows[y][x]` gives the cell type digit
   (`0` floor · `1` shelf · `2` wall · `3` dock · `4` charger · `5` conveyor · `6` staging).
 * KPI fields are identical everywhere (`KPIModel`): `sla_breach_rate_projected` is the headline number.
@@ -37,7 +37,7 @@ All bodies are JSON. Shapes are defined once in `backend/nexus/api/schemas.py` (
 | GET | `/api/decisions/{id}` | → `DecisionModel` | one decision |
 | POST | `/api/decisions/{id}/actions` | `DecisionActionRequest` → `DecisionModel` | `approve` / `reject` / `execute` (execute requires approved) |
 | POST | `/api/whatif` | `WhatIfRequest` → `WhatIfResult` (`status: queued`) | start a what-if evaluation (async) |
-| POST | `/api/whatif/run` | `WhatIfRequest` → `WhatIfResult` (`status: done`) | synchronous variant — waits for the result |
+| POST | `/api/whatif/run` | `WhatIfRequest` → `WhatIfResult` (`status: done`) | synchronous variant, waits for the result |
 | GET | `/api/whatif` | → `WhatIfResult[]` | history |
 | GET | `/api/whatif/{id}` | → `WhatIfResult` | poll until `status: done` |
 | GET | `/api/whatif/presets` | → `WhatIfPreset[]` | canned questions ("What if demand rises 40%?") |

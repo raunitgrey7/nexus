@@ -100,6 +100,17 @@ export function DecisionDetail({ decision, compact = false }: { decision: Decisi
         Goal: <span className="text-text">{decision.goal}</span>
       </div>
 
+      {/* the decision in one plain sentence */}
+      {baseBreach !== undefined && recBreach !== undefined && recommended && (
+        <p className="rounded border border-accent/30 bg-accent/5 px-3 py-2 text-xs leading-relaxed text-text">
+          If nothing is done, <span className="num font-semibold text-bad">{pct(baseBreach)}</span> of orders are projected to miss their deadline. The
+          recommended plan, <span className="font-semibold">{recommended.name}</span>, brings that to{" "}
+          <span className="num font-semibold text-good">{pct(recBreach)}</span>. Both figures come from simulating the next{" "}
+          {recommended.simulation ? Math.round(recommended.simulation.horizon_ticks / 60) : "few"} minutes in a forked copy of the twin.{" "}
+          {status === "executed" ? "The plan has been executed and is now running in the live twin." : "Nothing in the live operation has changed yet."}
+        </p>
+      )}
+
       {/* headline */}
       <div className="grid grid-cols-3 gap-2">
         <div className="panel p-2">
@@ -108,14 +119,16 @@ export function DecisionDetail({ decision, compact = false }: { decision: Decisi
           <div className="text-[10px] text-dim">{decision.candidates.length} shown</div>
         </div>
         <div className="panel p-2">
-          <div className="label">SLA breach · baseline → plan</div>
+          <div className="label" title="Share of orders projected to miss their deadline: with no intervention, then with the recommended plan">
+            Late orders · no action → plan
+          </div>
           <div className="num text-xl">
             <span className="text-bad">{pct(baseBreach)}</span>
             <span className="mx-1 text-dim">→</span>
             <span className="text-good">{pct(recBreach)}</span>
           </div>
           <div className="text-[10px] text-dim">
-            {baseBreach !== undefined && recBreach !== undefined ? `${((baseBreach - recBreach) * 100).toFixed(1)} pp gain` : "—"}
+            {baseBreach !== undefined && recBreach !== undefined ? `${((baseBreach - recBreach) * 100).toFixed(1)} pp gain` : "-"}
           </div>
         </div>
         <div className="panel p-2">
@@ -195,7 +208,7 @@ export function DecisionDetail({ decision, compact = false }: { decision: Decisi
                     <li key={i} className="flex gap-2 text-[11px]">
                       <Badge color={severityColor(f.severity)}>{f.severity}</Badge>
                       <span className="text-muted">
-                        <span className="text-text/80">{f.kind}</span> — {f.message}
+                        <span className="text-text/80">{f.kind}</span>: {f.message}
                         {f.entity_ids.length > 0 && <span className="num text-dim"> [{f.entity_ids.join(", ")}]</span>}
                       </span>
                     </li>
@@ -232,9 +245,9 @@ export function DecisionDetail({ decision, compact = false }: { decision: Decisi
         <div className="flex flex-wrap items-center gap-2">
           <KV k="policy" v={decision.approval.policy} />
           <span className="text-dim">·</span>
-          <KV k="by" v={decision.approval.approved_by ?? "—"} />
+          <KV k="by" v={decision.approval.approved_by ?? "-"} />
           <span className="text-dim">·</span>
-          <KV k="at tick" v={decision.approval.approved_tick ?? "—"} />
+          <KV k="at tick" v={decision.approval.approved_tick ?? "-"} />
           <div className="ml-auto flex items-center gap-1.5">
             <Button size="xs" variant="good" icon={<Check size={12} />} disabled={!canApprove || acting} loading={acting && canApprove} onClick={() => actOn("approve")}>
               Approve
@@ -261,7 +274,7 @@ export function DecisionDetail({ decision, compact = false }: { decision: Decisi
             <span className="num text-text">{ms(v)}</span>
           </span>
         ))}
-        {Object.keys(decision.timings).length === 0 && <span className="text-[10px] text-dim">—</span>}
+        {Object.keys(decision.timings).length === 0 && <span className="text-[10px] text-dim">-</span>}
       </div>
       {plan?.simulation && (
         <div className="flex items-center gap-2">

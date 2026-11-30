@@ -1,4 +1,4 @@
-"""Operations Manager agent — the orchestrator of the decision pipeline.
+"""Operations Manager agent: the orchestrator of the decision pipeline.
 
     Goal → Forecast → Situation → Planner (LLM + playbooks) → Constraint validation → Optimizer
          → Simulation of every candidate in forked worlds → Risk (incl. stability re-runs)

@@ -118,7 +118,7 @@ def forecast_battery(
                     predicted_exhaustion_min=None,
                     charger_eta_min=0.0,
                     risk="low",
-                    recommendation=f"Charging at {r.charger_id or 'charger'} — {r.battery:.0f}% → {cfg.battery_charge_target:.0f}% in ~{mins:.0f} min",
+                    recommendation=f"Charging at {r.charger_id or 'charger'}, {r.battery:.0f}% → {cfg.battery_charge_target:.0f}% in ~{mins:.0f} min",
                 )
             )
             continue
@@ -187,7 +187,7 @@ def forecast_battery(
         cid = charger.id if charger is not None else "charger"
         ex_txt = f"{exhaustion:.0f} min" if exhaustion is not None else "n/a"
         if charger is None:
-            rec = f"No enabled charger available for {rid} — enable a charging station"
+            rec = f"No enabled charger available for {rid}, enable a charging station"
         elif r.status == RobotStatus.TO_CHARGER:
             rec = f"Heading to {cid} (ETA {eta:.0f} min)" if eta is not None else f"Heading to {cid}"
         elif risk == "high" and dies_in_task:
@@ -200,9 +200,9 @@ def forecast_battery(
             window = max(1.0, exhaustion - (eta or 0.0) - 10.0)
             rec = f"Schedule charging for {rid} within {window:.0f} min (predicted exhaustion in {ex_txt})"
         elif exhaustion is not None:
-            rec = f"Healthy — ~{exhaustion:.0f} min of autonomy at current workload"
+            rec = f"Healthy: ~{exhaustion:.0f} min of autonomy at current workload"
         else:
-            rec = "Healthy — no measurable drain"
+            rec = "Healthy: no measurable drain"
 
         out.append(
             BatteryForecast(

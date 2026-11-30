@@ -58,7 +58,7 @@ export function makeLabelSprite(text: string, color: string): THREE.Sprite {
   const tex = makeTextTexture(text, { color, bg: "rgba(10,13,18,0.78)", size: 44, width: 160, height: 64 });
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(1.5, 0.6, 1);
+  sprite.scale.set(2.0, 0.8, 1);
   sprite.renderOrder = 10;
   return sprite;
 }

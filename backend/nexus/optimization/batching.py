@@ -4,15 +4,15 @@ A robot that already walks to Zone C can pick a second order from Zone C (or the
 zone) at almost no extra cost. Batching is the single biggest capacity lever in the platform: it
 lifts baseline capacity by roughly 1.6-2× on the small layout (see ``docs/BENCHMARKS.md``).
 
-Rules (greedy, deterministic — the input order is the urgency sequence from
+Rules (greedy, deterministic: the input order is the urgency sequence from
 :mod:`nexus.optimization.scheduling`):
 
 * the most urgent unbatched order seeds a batch;
 * candidates are added in urgency order while items fit the robot capacity and the batch stays
   below ``batch_max``;
-* spatial compatibility — every zone a candidate touches must be within ``max_hops`` storage-zone
+* spatial compatibility: every zone a candidate touches must be within ``max_hops`` storage-zone
   hops of a zone the batch already touches (0 = same zone, ~1 = across one corridor);
-* deadline protection — a CRITICAL/HIGH seed only accepts same-zone companions and CRITICAL seeds
+* deadline protection: a CRITICAL/HIGH seed only accepts same-zone companions and CRITICAL seeds
   are capped at two orders, so urgent orders are never delayed by far-away picks.
 """
 

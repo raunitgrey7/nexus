@@ -1,6 +1,6 @@
 """Grid pathfinding: A* with optional congestion costs, BFS distance fields, and a path cache.
 
-Cells are addressed as flat indices inside the hot loops (``y * width + x``) — roughly 3× faster
+Cells are addressed as flat indices inside the hot loops (``y * width + x``), roughly 3× faster
 than tuple-based neighbours in CPython, which matters because a large benchmark performs ~10⁵
 searches.
 """

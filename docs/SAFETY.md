@@ -18,16 +18,16 @@ shapes; anything else the model emits is discarded before validation. There is n
 
 | Action | Rule |
 |---|---|
-| `REASSIGN_TASKS` | robot ids must exist (targets must be operational), zone ids must exist; `max_tasks` clamped to 1–60; dropped if nothing valid remains |
-| `REPRIORITIZE_ORDERS` | priority must be `LOW/NORMAL/HIGH/CRITICAL`; zones filtered to known ids; `boost_minutes` clamped to 0–15 |
+| `REASSIGN_TASKS` | robot ids must exist (targets must be operational), zone ids must exist; `max_tasks` clamped to 1 to 60; dropped if nothing valid remains |
+| `REPRIORITIZE_ORDERS` | priority must be `LOW/NORMAL/HIGH/CRITICAL`; zones filtered to known ids; `boost_minutes` clamped to 0 to 15 |
 | `SEND_TO_CHARGE` | only operational, not-charging robots; **at most a quarter of the fleet** (excess trimmed and reported) |
-| `REROUTE_AVOID_ZONE` | known zones only; `penalty` 0.5–10; `duration_min` 5–240 |
-| `PREFER_CORRIDOR` | corridor zones only; `bonus` 0.05–0.8; `duration_min` 5–240 |
-| `REPOSITION_INVENTORY` | distinct, existing zones; target must be open; `skus` 1–12, `units` 5–200 |
-| `SET_BATCHING` | `orders_per_trip` clamped to 1–4 |
-| `SET_ZONE_CAPACITY` | known zones; capacities 1–30 |
+| `REROUTE_AVOID_ZONE` | known zones only; `penalty` 0.5 to 10; `duration_min` 5 to 240 |
+| `PREFER_CORRIDOR` | corridor zones only; `bonus` 0.05 to 0.8; `duration_min` 5 to 240 |
+| `REPOSITION_INVENTORY` | distinct, existing zones; target must be open; `skus` 1 to 12, `units` 5 to 200 |
+| `SET_BATCHING` | `orders_per_trip` clamped to 1 to 4 |
+| `SET_ZONE_CAPACITY` | known zones; capacities 1 to 30 |
 | `CLOSE_ZONE` | storage zones only, and **at least one storage zone must stay open** |
-| `ADD_ROBOTS` | 1–4 per plan |
+| `ADD_ROBOTS` | 1 to 4 per plan |
 | `REMOVE_ROBOTS` | known ids, **never more than a third of the fleet** |
 | `DISPATCH_WORKER` | worker and dock must exist |
 | `CANCEL_TASKS` | known task ids |

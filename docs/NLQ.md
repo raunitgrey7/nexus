@@ -1,7 +1,7 @@
 # Natural-language console
 
-`nexus/nlq` lets an operator ask the twin questions in plain language — "Why are orders slowing down?", "What happens if
-order volume increases by 40%?", "Which robot should charge next?" — and answers with numbers that come from the engine,
+`nexus/nlq` lets an operator ask the twin questions in plain language, "Why are orders slowing down?", "What happens if
+order volume increases by 40%?", "Which robot should charge next?", and answers with numbers that come from the engine,
 never from the model's imagination. Routing is deterministic (regex/keyword), parameters are extracted into typed
 scenarios, delay attribution is a transparent weighted decomposition, and the LLM (when available) only rewrites a
 grounded answer under a numbers-must-survive rule. This document describes the intents, the parameter extraction, the
@@ -50,8 +50,8 @@ that sum to 100 %, so every percentage is traceable to entities in the twin:
 | `worker_delay` (unavailable loaders) | `delayed_loaders · 2.0` |
 | `demand_pressure` (utilization > 85 %) | `(utilization − 0.85) · 40 + 1` |
 
-`explain_text` renders the primary cause — *"Zone C congestion is currently the largest contributor, accounting for
-approximately 61% of predicted delay (Zone C: 5/3 robots, 14 open orders need it)."* — the next two contributors, and the
+`explain_text` renders the primary cause, *"Zone C congestion is currently the largest contributor, accounting for
+approximately 61% of predicted delay (Zone C: 5/3 robots, 14 open orders need it)."*, the next two contributors, and the
 current numbers (open/pending orders, projected breach, p95 fulfillment, utilization). When nothing material is found it
 says so.
 

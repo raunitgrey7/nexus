@@ -47,7 +47,15 @@ export default function DecisionsPage() {
         {loading && decisions.length === 0 ? (
           <Skeleton lines={6} />
         ) : decisions.length === 0 ? (
-          <Empty title="No decisions yet" hint="Run the pipeline here, or press “Decide now” on the Live Twin after injecting a fault." />
+          <Empty
+            title="No decisions yet"
+            hint="A decision is one run of the agents: they propose plans, simulate each one in a forked copy of the twin, check the risk and recommend the best. Run one now, or break something on the Live Twin first to give them a real problem."
+            action={
+              <Button size="sm" variant="violet" icon={<BrainCircuit size={12} />} loading={creating} onClick={() => void create({ trigger: "manual" })}>
+                Run the pipeline
+              </Button>
+            }
+          />
         ) : (
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {decisions.map((d) => {
@@ -91,7 +99,10 @@ export default function DecisionsPage() {
         ) : loading ? (
           <Skeleton lines={10} />
         ) : (
-          <Empty title="Select a decision" hint="Details, candidate comparison, risk findings and the simulated horizon appear here." />
+          <Empty
+            title={decisions.length ? "Select a decision" : "Nothing to show yet"}
+            hint="Each decision shows what would happen with no intervention, every candidate plan with its simulated outcome, the risk findings, and the approve and execute controls."
+          />
         )}
       </section>
     </div>

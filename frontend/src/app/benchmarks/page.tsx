@@ -224,14 +224,14 @@ export default function BenchmarksPage() {
                           </span>
                         </Td>
                         <Td align="right" className="text-muted">
-                          {f.runs ?? "—"}
+                          {f.runs ?? "-"}
                         </Td>
                         {kpis.map((k) => {
                           const v = f.mean[k.key];
                           const s = f.std[k.key];
                           return (
                             <Td key={k.key} align="right" className="text-text">
-                              {isNum(v) ? k.fmt(v) : "—"}
+                              {isNum(v) ? k.fmt(v) : "-"}
                               {isNum(s) && <span className="text-[10px] text-dim"> ±{k.fmt(s)}</span>}
                             </Td>
                           );
@@ -262,7 +262,7 @@ export default function BenchmarksPage() {
                           const v = r[c];
                           return (
                             <Td key={c} className={typeof v === "number" ? "num" : ""}>
-                              {typeof v === "number" ? (Number.isInteger(v) ? num(v) : fixed(v, 3)) : v === null || v === undefined ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v)}
+                              {typeof v === "number" ? (Number.isInteger(v) ? num(v) : fixed(v, 3)) : v === null || v === undefined ? "-" : typeof v === "object" ? JSON.stringify(v) : String(v)}
                             </Td>
                           );
                         })}

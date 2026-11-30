@@ -1,7 +1,7 @@
 # Extending NEXUS to a new domain
 
 The engine (events, simulation, optimization, forecasting, agents, what-if) is domain-agnostic: it knows about *shapes*
-— zones, mobile agents with batteries, jobs with deadlines and pick/deliver locations, sinks, chargers, workers — not
+,  zones, mobile agents with batteries, jobs with deadlines and pick/deliver locations, sinks, chargers, workers, not
 about warehouses. A domain supplies a concrete world through the `DomainModel` protocol; the warehouse is the first
 implementation. This document explains what is generic, what is warehouse-specific, how to add a domain, and sketches a
 factory and a hospital.
@@ -43,7 +43,7 @@ class DomainModel(Protocol):
 | Explanation phrases | `nexus/agents/explain.py: ACTION_PHRASES`, `nlq/explain.py: CAUSE_LABEL` | wording only |
 | UI labels and 3D glyphs | `frontend/` | rendering only |
 
-## Adding a domain — steps
+## Adding a domain: steps
 
 1. **Model the space.** Build a `GridMap` (cell types + zones) and `Zone`s; every pick location needs a walkable
    `access_cell`; sinks and chargers are walkable cells.

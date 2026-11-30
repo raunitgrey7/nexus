@@ -129,7 +129,7 @@ def attribute_delay(world: WorldState) -> dict[str, Any]:
                 "cause": "worker_delay",
                 "entity": ",".join(w.id for w in delayed),
                 "weight": len(delayed) * 2.0,
-                "detail": f"{len(delayed)} loader(s) unavailable — unloading takes 2× longer",
+                "detail": f"{len(delayed)} loader(s) unavailable: unloading takes 2× longer",
             }
         )
     # 6. demand pressure

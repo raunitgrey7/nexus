@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, Inbox, RefreshCw } from "lucide-react";
 import { Button } from "./Button";
 
@@ -50,6 +50,31 @@ export function Loading({ label = "Loading" }: { label?: string }) {
     <div className="flex h-full min-h-[120px] items-center justify-center gap-2 text-xs text-muted">
       <span className="h-2 w-2 animate-ping rounded-full bg-accent" />
       {label}…
+    </div>
+  );
+}
+
+/**
+ * A loading state that tells the truth about a slow first response: the public demo API runs on a
+ * free tier that sleeps when idle, so the first request can take most of a minute.
+ */
+export function WakingServer({ label = "Loading" }: { label?: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2 text-center">
+      <div className="flex items-center gap-2 text-xs text-muted">
+        <span className="h-2 w-2 animate-ping rounded-full bg-accent" />
+        {label}…
+      </div>
+      {slow && (
+        <p className="fade-in max-w-xs text-[11px] leading-relaxed text-dim">
+          The demo server sleeps when nobody is using it. Waking it takes up to a minute, then everything is live.
+        </p>
+      )}
     </div>
   );
 }

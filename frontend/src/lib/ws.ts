@@ -3,7 +3,7 @@ import type { ClientFrame, ConnectionState, ServerFrame } from "./types";
 export type FrameListener = (frame: ServerFrame) => void;
 export type StateListener = (state: ConnectionState) => void;
 
-/** Live stream abstraction — implemented over `/ws/live` and by the in-browser mock. */
+/** Live stream abstraction, implemented over `/ws/live` and by the in-browser mock. */
 export interface LiveClient {
   readonly state: ConnectionState;
   connect(): void;

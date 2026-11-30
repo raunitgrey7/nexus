@@ -8,7 +8,7 @@ snapshots.
 
 ## Entity model (`nexus/twin/entities.py`)
 
-Entities are plain `dataclass(slots=True)` objects — fast to copy, trivial to hash — with `to_dict()` for the API and
+Entities are plain `dataclass(slots=True)` objects, fast to copy, trivial to hash, with `to_dict()` for the API and
 `from_dict()` where the reducer needs to hydrate them from event payloads.
 
 | Entity | Fields (abridged) | Notes |
@@ -39,13 +39,13 @@ the demand profile, the config, the running stats, a `version` counter (incremen
 `labels`. Derived caches (`occupancy: cell → robot ids`, `zone_occupancy`, the open-order index, zone adjacency) are
 rebuilt on restore and never hashed.
 
-* `fork(label)` — pickle round-trip (≈5× faster than `deepcopy`), sets `is_fork`, rebuilds caches.
-* `snapshot_bytes()` / `from_snapshot()` — the same bytes, used by snapshots, replay and simulation jobs.
-* `digest()` — SHA-256 over the grid digest and a canonical JSON of tick, version, id counters, a hash of the RNG state,
+* `fork(label)`: pickle round-trip (≈5× faster than `deepcopy`), sets `is_fork`, rebuilds caches.
+* `snapshot_bytes()` / `from_snapshot()`: the same bytes, used by snapshots, replay and simulation jobs.
+* `digest()`: SHA-256 over the grid digest and a canonical JSON of tick, version, id counters, a hash of the RNG state,
   robots (cell, battery to 4 dp, status, task, load, distance, charger), orders, tasks, chargers, docks, shelf inventory,
   zones, workers, stats, demand and config. Two worlds with the same digest are behaviourally identical.
-* `summary()` — the compact status used by the API/WS `hello` frame.
-* `to_dict(orders="open"|"all"|"none", include_grid=True)` — the world snapshot shape in `docs/API.md`.
+* `summary()`: the compact status used by the API/WS `hello` frame.
+* `to_dict(orders="open"|"all"|"none", include_grid=True)`, the world snapshot shape in `docs/API.md`.
 * Helpers used by engines and agents: `open_orders()`, `pending_orders()`, `available_robots()`, `operational_robots()`,
   `active_tasks()`, `open_docks()`, `storage_zones()`, `zone_congestion(zone)`, `congestion_total()`, `cell_free(cell)`,
   `place_robot(robot, cell)` (reducer only).
@@ -75,11 +75,11 @@ y ▲
 * Storage zones are lettered row-major from the bottom-left (`A, B, C, …`, then `AA` …); corridors are numbered
   (`C1…`, horizontal first, then vertical); the charging bay is `CHG`, the dock strip `DOCK`.
 * Every shelf has an `access_cell` in the adjacent aisle; shelves per storage zone = 8 rows × 6 = 48.
-* SKUs follow a Zipf popularity (`1/(i+1)^0.8`), get 1–3 shelf copies, and receive stock **proportional to popularity**
+* SKUs follow a Zipf popularity (`1/(i+1)^0.8`), get 1 to 3 shelf copies, and receive stock **proportional to popularity**
   so fast movers do not starve; sparse shelves are topped up so every shelf holds 3 SKUs.
 * Zone capacities: storage `max(3, round(2·robots/zones))`, corridor `max(4, round(3·robots/corridors))`, charging bay
   `robots + 2` (parking never counts as congestion), dock strip `3 × docks`.
-* Robots start in the charging bay with staggered batteries (65–100 %); workers stand at the docks.
+* Robots start in the charging bay with staggered batteries (65 to 100 %); workers stand at the docks.
 
 ### Scales (`SCALES` in `layout.py`)
 
@@ -95,7 +95,7 @@ exposes the same through the `DomainModel` interface.
 
 ## Spatial graph (`SpatialGraph`)
 
-The semantic layer is a `networkx.DiGraph` derived from the world on demand — the "spatial AI" the agents and the
+The semantic layer is a `networkx.DiGraph` derived from the world on demand, the "spatial AI" the agents and the
 console reason with. Relations (edge attribute `rel`):
 
 | Relation | Subject → object |

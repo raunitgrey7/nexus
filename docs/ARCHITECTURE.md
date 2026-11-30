@@ -83,7 +83,7 @@ flowchart LR
    reducer, publishes it on the bus, and lets the strategy react (`on_event`).
 3. **Observers** (WebSocket bridge, persistence sink, Prometheus counters, `HistoryRecorder` hook) never mutate the
    world.
-4. **Decisions and what-ifs** fork the world (`WorldState.fork()` — a pickle round-trip), run a `SimJob` per candidate,
+4. **Decisions and what-ifs** fork the world (`WorldState.fork()`, a pickle round-trip), run a `SimJob` per candidate,
    and only the approved plan is executed against the live engine as ordinary events.
 
 ## Threading model (`nexus/runtime/live.py`)
@@ -109,7 +109,7 @@ flowchart LR
 `nexus/agents/simulator.py` serialises a simulation into a `SimJob` (world bytes, pickled strategy, plan dict, horizon,
 seed salt, scheduled faults). `run_jobs` executes jobs in a persistent `ProcessPoolExecutor` when `workers > 1` and there
 are at least three jobs, and falls back to in-process execution on any pool error. The engine is pure Python, so
-processes — not threads — are what buy parallelism: a decision with eight candidates simulates them on four cores in
+processes, not threads, are what buy parallelism: a decision with eight candidates simulates them on four cores in
 roughly a quarter of the sequential time. Strategies that run *inside* a job (`nexus_full`) always simulate their own
 candidates in-process (`workers=1`) to avoid nested pools.
 
@@ -128,7 +128,7 @@ candidates in-process (`workers=1`) to avoid nested pools.
 
 `WorldState.fork()` pickles and unpickles the world (≈5 ms small, ≈26 ms large), marks it `is_fork`, and rebuilds the
 derived caches (occupancy, zone occupancy, open-order index). A fork carries the clock, RNG state, id counters, demand
-profile, config and stats, so a simulation started from a fork evolves exactly as the live world would have — until a
+profile, config and stats, so a simulation started from a fork evolves exactly as the live world would have, until a
 plan or scenario diverges it. Strategies are cloned by pickle as well; `OptimizedStrategy` drops its engine references
 on pickle and rebuilds them lazily.
 
@@ -143,7 +143,7 @@ on pickle and rebuilds them lazily.
 | `POST /api/decisions` | `decide` → `OperationsManager.decide` | fork + PLAN events | thread pool (+ process pool) |
 | `POST /api/whatif` / `/whatif/run` | `whatif.submit` / `whatif_run` | fork only | job thread / thread pool |
 | `POST /api/nlq` | `NLQService.ask` | per intent | thread pool |
-| `WS /ws/live` | `frame_listeners` via `AsyncBridge` | — | event loop |
+| `WS /ws/live` | `frame_listeners` via `AsyncBridge` | - | event loop |
 
 ## Deployment topology (`docker-compose.yml`)
 
@@ -165,9 +165,9 @@ is skipped, and the planner falls back to deterministic playbooks.
 * The engine is single-process by design (determinism); parallelism comes from evaluating many forks at once.
   Decision latency scales with `candidates × horizon / workers`.
 * `HistoryRecorder`, snapshots (`deque(maxlen=120)`) and the event ring buffer are bounded; the persisted event log grows
-  linearly with non-ephemeral events (~1–3 per order plus incidents) and is batch-inserted by an async writer.
+  linearly with non-ephemeral events (~1 to 3 per order plus incidents) and is batch-inserted by an async writer.
 * Large scale (100 robots, 50 storage zones) runs at ≈500 ticks/s with the baseline scheduler and ≈200 ticks/s with the
-  optimizer; a 90-minute candidate simulation therefore costs 10–30 s of CPU at that scale, which is why the horizon and
+  optimizer; a 90-minute candidate simulation therefore costs 10 to 30 s of CPU at that scale, which is why the horizon and
   candidate count are configurable (`NEXUS_SIM_HORIZON_TICKS`, `NEXUS_CANDIDATE_PLANS`, `NEXUS_DECISION_WORKERS`).
 * Horizontal scaling: several backends can run different worlds (one twin per process); Redis fan-out lets other
   services consume the live stream without touching the engine.

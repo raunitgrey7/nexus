@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
-DEFAULT_EPOCH = datetime(2026, 1, 5, 8, 0, tzinfo=UTC)  # a Monday, 08:00 — start of the day shift
+DEFAULT_EPOCH = datetime(2026, 1, 5, 8, 0, tzinfo=UTC)  # a Monday, 08:00, start of the day shift
 
 
 @dataclass(slots=True)

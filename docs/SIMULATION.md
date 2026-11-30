@@ -2,21 +2,21 @@
 
 `nexus/simulation` is a deterministic discrete-time engine: one `step()` is one tick (one simulated second by default),
 the order of operations inside a tick is fixed, all randomness comes from the world's seeded RNG, and the engine never
-mutates the world directly — it reads state and **emits events** that the reducer applies. The same engine runs the live
+mutates the world directly, it reads state and **emits events** that the reducer applies. The same engine runs the live
 twin and every forked simulation world. This document lists the tick order, the kinematics/battery/picking rules and
 their constants, the congestion model, order generation, replenishment, fault injection, the KPI definitions, the event
 vocabulary and the replay model.
 
 ## Tick order of operations (`SimulationEngine.step`)
 
-1. `OrderGenerator.tick` — Poisson arrivals → `ORDER_CREATED`.
-2. `FaultInjector.tick` — scheduled scenario faults (injected as external events, idempotent by key) and seeded
+1. `OrderGenerator.tick`: Poisson arrivals → `ORDER_CREATED`.
+2. `FaultInjector.tick`: scheduled scenario faults (injected as external events, idempotent by key) and seeded
    spontaneous failures (`robot_failure_rate_per_hour`).
-3. Recoveries — failed robots whose `recover_at_tick` has passed → `ROBOT_RECOVERED`.
-4. Workers — delayed workers whose delay expired → `WORKER_STATUS_CHANGED`.
-5. Replenishment — every `replenish_every_ticks` (300) SKUs below `replenish_threshold` (6 units) are restocked to
+3. Recoveries: failed robots whose `recover_at_tick` has passed → `ROBOT_RECOVERED`.
+4. Workers: delayed workers whose delay expired → `WORKER_STATUS_CHANGED`.
+5. Replenishment: every `replenish_every_ticks` (300) SKUs below `replenish_threshold` (6 units) are restocked to
    `replenish_target` (24) on their best shelf → `INVENTORY_RESTOCKED`.
-6. `strategy.tick` — the scheduler decides assignments → `TASK_CREATED` (and pre-emptive charging for the optimizer).
+6. `strategy.tick`: the scheduler decides assignments → `TASK_CREATED` (and pre-emptive charging for the optimizer).
 7. Robot kinematics, in robot-id order (see below).
 8. Hooks (`engine.hooks`, e.g. the `HistoryRecorder`).
 9. `TICK` event carrying congestion / productive / operational counts (the reducer updates `RunningStats` and applies
@@ -29,7 +29,7 @@ vocabulary and the replay model.
 | Movement | one cell per tick at `robot_speed` (1.0); path from the strategy's `route()` (A*); `ROBOT_MOVED` per cell |
 | Cell capacity | floor cells hold 2 robots, corridor cells 4, dock/charger/staging cells are shared; a robot that cannot enter waits (`ROBOT_WAITING`) |
 | Replanning | after `max_wait_before_replan` (6) consecutive waits the robot re-routes around the blocking cell; a goal unreachable for `unreachable_cancel_ticks` (60) cancels the task (orders return to the pending pool) |
-| Congested zone | when the robot's zone is over capacity its speed is multiplied by `congestion_speed_factor` (0.6) — implemented as a deterministic tick-skip (`floor(t·v) == floor((t−1)·v)`), no fractional state |
+| Congested zone | when the robot's zone is over capacity its speed is multiplied by `congestion_speed_factor` (0.6), implemented as a deterministic tick-skip (`floor(t·v) == floor((t−1)·v)`), no fractional state |
 | Picking | at a `pick` waypoint the robot spends `pick_ticks` (6) then `ITEM_PICKED` (inventory decremented, line marked picked, order `in_progress`) |
 | Unloading | at the `deliver` waypoint `unload_ticks` (4), ×`unload_no_loader_factor` (2.0) if no active loader is at the dock; every fully picked order → `ORDER_DELIVERED`, then `ITEM_DROPPED`, then `TASK_COMPLETED` |
 | Battery drain | `battery_drain_move` 0.02 %/cell, `battery_drain_action` 0.01 %/action tick, `battery_drain_idle` 0.0005 %/tick |
@@ -46,11 +46,11 @@ scratch mutations (the world changes only through the reducer).
 
 * Arrivals per tick are `Poisson(λ)` with
   `λ = orders_per_hour · hourly_multiplier[hour] · multiplier · burst_multiplier(if tick < burst_until_tick) · tick_seconds / 3600`.
-* The default profile is a 10-hour operating window (08:00–18:00) ramping from 0.3 at 07:00 to a late-morning peak of
+* The default profile is a 10-hour operating window (08:00 to 18:00) ramping from 0.3 at 07:00 to a late-morning peak of
   1.25 at 11:00, a lunch dip, an afternoon peak of 1.2 and a wind-down; nights sit at 0.05. The world epoch is Monday
   08:00.
-* Each order has 1–4 lines (weights 0.45/0.30/0.15/0.10), SKUs drawn by Zipf popularity (bisect on cumulative weights),
-  quantity 1–`max_qty` (2), the shelf with the most stock, and a priority drawn from `priority_weights`
+* Each order has 1 to 4 lines (weights 0.45/0.30/0.15/0.10), SKUs drawn by Zipf popularity (bisect on cumulative weights),
+  quantity 1-`max_qty` (2), the shelf with the most stock, and a priority drawn from `priority_weights`
   (LOW 15 %, NORMAL 70 %, HIGH 12 %, CRITICAL 3 %). Deadlines are `created + sla_minutes[priority]`
   (LOW 20, NORMAL 10, HIGH 5, CRITICAL 3 minutes).
 
@@ -75,7 +75,7 @@ build robot × batch cost matrices without running A* per pair.
 |---|---|
 | `avg_fulfillment_min`, `p50`, `p95` | over orders delivered in the window: `delivered_tick − created_tick` |
 | `sla_breach_rate` | late deliveries / deliveries |
-| `sla_breach_rate_projected` | (late deliveries + open orders already past their deadline) / (deliveries + open orders) — the headline number |
+| `sla_breach_rate_projected` | (late deliveries + open orders already past their deadline) / (deliveries + open orders), the headline number |
 | `throughput_per_hour` | deliveries per simulated hour of the window |
 | `robot_utilization` | productive robot-ticks (moving/picking/delivering/unloading) / operational robot-ticks |
 | `robot_availability` | operational robots / total |
@@ -100,7 +100,7 @@ build robot × batch cost matrices without running A* per pair.
 | Plans | `PLAN_PROPOSED`, `PLAN_APPROVED`, `PLAN_REJECTED`, `PLAN_EXECUTED` |
 | System | `TICK`*, `SNAPSHOT_TAKEN` |
 
-\* ephemeral — streamed to observers and kept in the ring buffer, not persisted; the engine regenerates them on replay.
+\* ephemeral, streamed to observers and kept in the ring buffer, not persisted; the engine regenerates them on replay.
 
 Each `Event` carries `type, tick, entity_id, payload, origin (engine | user | agent | scenario), seq, id, key
 (idempotency), cause (plan or event id), ephemeral`. The `EventStore` assigns `seq`/`id`, rejects duplicate keys,
@@ -111,5 +111,5 @@ keeps a 5,000-event ring buffer, and forwards every event to registered sinks (p
 Only **external** events (origin ≠ `engine`) need to be stored to reproduce a run: everything the engine produces is a
 deterministic function of the world and the seed. `replay(snapshot, external_events, engine_factory, until_tick)`
 restores the world, re-injects each external event at its original tick before that tick's step, and steps the engine;
-`verify_replay` asserts that the replayed digest equals the live digest. This is the lockstep-simulation model — small
+`verify_replay` asserts that the replayed digest equals the live digest. This is the lockstep-simulation model, small
 logs, exact reconstruction, and a built-in integrity check.

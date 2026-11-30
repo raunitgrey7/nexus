@@ -7,7 +7,7 @@ A :class:`RoutingPolicy` turns *intent* ("avoid Zone C for 30 minutes", "prefer 
 
 Penalties and bonuses expire at ``until_tick``. The bonus is floored at −0.9 so that every step
 still costs > 0 (A* remains correct; the Manhattan heuristic merely stops being admissible for
-bonus cells, which is acceptable for a preference). The policy is plain data — picklable — because
+bonus cells, which is acceptable for a preference). The policy is plain data, picklable, because
 strategies carrying it are simulated inside forked worlds and worker processes.
 """
 
@@ -87,7 +87,7 @@ class RoutingPolicy:
 
     def zone_costs(self, world: WorldState) -> dict[str, float]:
         """Non-zero extra cost per zone. The congestion term only applies to *traffic* zones
-        (storage aisles and corridors) — robots parked at docks or chargers are not traffic."""
+        (storage aisles and corridors): robots parked at docks or chargers are not traffic."""
         costs: dict[str, float] = {}
         for zone in world.zones.values():
             c = self.avoid_zones.get(zone.id, 0.0) - min(

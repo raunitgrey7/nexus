@@ -790,7 +790,7 @@ export interface EntityResponse extends Dict {
 }
 
 // ------------------------------------------------------------------------------------------------
-// benchmarks (backend/benchmarks/results/latest.json) — rendered defensively
+// benchmarks (backend/benchmarks/results/latest.json), rendered defensively
 // ------------------------------------------------------------------------------------------------
 
 export interface BenchmarkStrategyResult {

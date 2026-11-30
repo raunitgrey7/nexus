@@ -1,4 +1,4 @@
-# ADR 0008 — Local LLM only, zero API keys
+# ADR 0008: Local LLM only, zero API keys
 
 **Status:** accepted (2026-08-30)
 
@@ -11,7 +11,7 @@ the project constraint is a ₹0 stack that anyone can run on a laptop.
 
 The only LLM integration is a local Ollama endpoint (`NEXUS_OLLAMA_URL`, default model `qwen2.5:7b`) accessed through
 `nexus/llm/client.py` with availability probing, bounded timeouts, schema-constrained structured output and a single
-retry. `NullLLM` represents "no model"; every feature — planning, explanations, the console — has a deterministic path
+retry. `NullLLM` represents "no model"; every feature, planning, explanations, the console, has a deterministic path
 without a model, and tests/benchmarks use it. Optional embeddings also go through Ollama.
 
 ## Consequences

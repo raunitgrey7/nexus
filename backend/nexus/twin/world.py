@@ -1,11 +1,11 @@
-"""The world state — single source of truth of the digital twin.
+"""The world state: single source of truth of the digital twin.
 
 Design rules:
 
 * The world is mutated **only** by the event reducer (:mod:`nexus.events.reducer`). Engines and agents
   *emit events*; they never poke at entities directly.
 * :meth:`WorldState.fork` produces an isolated simulation world (RNG state, clock, id counters
-  included) — the base of every "what if" and every simulate-before-execute check.
+  included): the base of every "what if" and every simulate-before-execute check.
 * :meth:`WorldState.digest` is a deterministic hash of everything that matters. Two worlds with the
   same digest are behaviourally identical; the test-suite relies on this to prove determinism and
   replay correctness.

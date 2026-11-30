@@ -517,7 +517,7 @@ export function makeDecision(id: string, tick: number, base: KPIModel, trigger =
       zone_c_occupancy: "7 / 3",
       idle_robots: ["R03", "R09"],
       summary:
-        "R07 failed (motor fault) mid-task in Zone C with 14 tasks queued. Zone C is at 2.3× capacity and 23 open orders — 6 of them HIGH/CRITICAL — would breach their SLA within the 90-minute horizon.",
+        "R07 failed (motor fault) mid-task in Zone C with 14 tasks queued. Zone C is at 2.3× capacity and 23 open orders (6 of them HIGH/CRITICAL) would breach their SLA within the 90-minute horizon.",
     },
     baseline,
     candidates,
@@ -672,7 +672,7 @@ export function makeWhatIfResult(id: string, req: WhatIfRequest, base: KPIModel,
     ? `Under "${req.scenario.name}", ${best.strategy} performs best with a projected SLA breach of ${(best.sla_breach_rate_projected * 100).toFixed(1)}% ` +
       `(${worst && worst.strategy !== best.strategy ? `vs ${(worst.sla_breach_rate_projected * 100).toFixed(1)}% for ${worst.strategy}` : "single strategy"}), ` +
       `average fulfilment ${best.avg_fulfillment_min.toFixed(1)} min and throughput ${best.throughput_per_hour.toFixed(0)} orders/h over a ${req.horizon_min}-minute horizon` +
-      (reference ? ` — ${(Math.abs(best.sla_breach_rate_projected - reference.kpis.sla_breach_rate_projected) * 100).toFixed(1)} pp ${best.sla_breach_rate_projected >= reference.kpis.sla_breach_rate_projected ? "worse" : "better"} than the unmodified world.` : ".")
+      (reference ? `, ${(Math.abs(best.sla_breach_rate_projected - reference.kpis.sla_breach_rate_projected) * 100).toFixed(1)} pp ${best.sla_breach_rate_projected >= reference.kpis.sla_breach_rate_projected ? "worse" : "better"} than the unmodified world.` : ".")
     : "No strategies were evaluated.";
 
   return {
@@ -744,7 +744,7 @@ export function makeForecast(
         risk,
         recommendation:
           r.status === "charging"
-            ? "Charging — release at 90%."
+            ? "Charging: release at 90%."
             : risk === "high"
               ? `Send to charge after current task (exhaustion in ~${exhaustion} min).`
               : risk === "medium"
@@ -806,7 +806,7 @@ export function makeForecast(
       entity_id: "demand",
       severity: round(clamp(forecastRate / capacity - 0.5, 0, 1), 2),
       message: `Forecast demand (${forecastRate.toFixed(0)}/h) reaches ${((forecastRate / capacity) * 100).toFixed(0)}% of fleet capacity (${capacity}/h).`,
-      recommendation: "Enable batching (2–3 orders per trip) or add robots for the peak.",
+      recommendation: "Enable batching (2 to 3 orders per trip) or add robots for the peak.",
     });
   }
   const failed = robots.filter((r) => r.status === "failed");
@@ -977,7 +977,7 @@ export function answerNlq(
       ...base,
       intent,
       answer: first
-        ? `${first.robot_id} should charge next: battery ${first.battery.toFixed(0)}%, predicted exhaustion in ${first.predicted_exhaustion_min ?? "—"} min, charger ETA ${first.charger_eta_min ?? "—"} min.\nNext in line: ${candidates.slice(1).map((b) => `${b.robot_id} (${b.battery.toFixed(0)}%)`).join(", ") || "none"}.`
+        ? `${first.robot_id} should charge next: battery ${first.battery.toFixed(0)}%, predicted exhaustion in ${first.predicted_exhaustion_min ?? "-"} min, charger ETA ${first.charger_eta_min ?? "-"} min.\nNext in line: ${candidates.slice(1).map((b) => `${b.robot_id} (${b.battery.toFixed(0)}%)`).join(", ") || "none"}.`
         : "No robot needs charging right now.",
       data: { battery: candidates },
     };
@@ -1010,7 +1010,7 @@ export function answerNlq(
       return {
         ...base,
         intent,
-        answer: `${zone.name} (${zone.kind}) spans [${zone.x0},${zone.y0}]–[${zone.x1},${zone.y1}], capacity ${zone.capacity}, currently ${ctx.occupancy[zone.id] ?? 0} robots${zone.closed ? ", CLOSED" : ""}.`,
+        answer: `${zone.name} (${zone.kind}) spans [${zone.x0},${zone.y0}] to [${zone.x1},${zone.y1}], capacity ${zone.capacity}, currently ${ctx.occupancy[zone.id] ?? 0} robots${zone.closed ? ", CLOSED" : ""}.`,
         data: { entity: zone },
       };
     }

@@ -2,13 +2,13 @@
 recommendation. Severities are in [0, 1]; the list is sorted most severe first and capped.
 
 Rules (severity):
-* zone congestion — ``projected / (2 · capacity)`` for medium/high zones
-* dock — closed dock 0.5; queue ≥ 3 → ``queue / 6``; no loader assigned 0.3
-* charger — robots that need charging vs free slots: ``0.3 + 0.7 · (need − free) / need``
-* robot — one per failed robot: ``0.3 + 3 / fleet_size``
-* inventory — hot SKU (top 10 % popularity) with stock below the replenishment threshold
-* worker — delayed / absent loader affecting a dock 0.4 (0.6 if the dock is already queued)
-* demand — projected utilization > 0.9: ``(utilization − 0.7) / 0.5``; backlog age vs SLA
+* zone congestion: ``projected / (2 · capacity)`` for medium/high zones
+* dock: closed dock 0.5; queue ≥ 3 → ``queue / 6``; no loader assigned 0.3
+* charger: robots that need charging vs free slots: ``0.3 + 0.7 · (need − free) / need``
+* robot: one per failed robot: ``0.3 + 3 / fleet_size``
+* inventory: hot SKU (top 10 % popularity) with stock below the replenishment threshold
+* worker: delayed / absent loader affecting a dock 0.4 (0.6 if the dock is already queued)
+* demand: projected utilization > 0.9: ``(utilization − 0.7) / 0.5``; backlog age vs SLA
 """
 
 from __future__ import annotations
@@ -124,7 +124,7 @@ def detect_bottlenecks(
                     kind="worker",
                     entity_id=w.id,
                     severity=0.6 if queued else 0.4,
-                    message=f"Loader {w.name} ({w.id}) is {w.status.value}{f' for {left:.0f} more min' if left else ''} — {dock.id} unloads {cfg.unload_no_loader_factor:.0f}× slower",
+                    message=f"Loader {w.name} ({w.id}) is {w.status.value}{f' for {left:.0f} more min' if left else ''}, {dock.id} unloads {cfg.unload_no_loader_factor:.0f}× slower",
                     recommendation=f"Dispatch another loader to {dock.id} or route deliveries to a staffed dock",
                 )
             )
@@ -218,7 +218,7 @@ def detect_bottlenecks(
                     entity_id=sku,
                     severity=round(severity, 3),
                     message=f"{sku} (top-{rank} mover) has {stock} units left across {where}",
-                    recommendation=f"Restock {sku} now — orders for it will stall until replenishment",
+                    recommendation=f"Restock {sku} now: orders for it will stall until replenishment",
                 )
             )
             found += 1
@@ -251,9 +251,9 @@ def detect_bottlenecks(
         if sla > 0 and age > 0.5 * sla:
             idle = [r for r in world.robots.values() if r.available]
             cause = (
-                "idle robots exist — its lines are probably unsourceable (stock-out or closed zone)"
+                "idle robots exist: its lines are probably unsourceable (stock-out or closed zone)"
                 if idle
-                else "no free robots — add capacity or enable batching"
+                else "no free robots: add capacity or enable batching"
             )
             out.append(
                 Bottleneck(

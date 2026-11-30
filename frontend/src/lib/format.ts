@@ -1,27 +1,27 @@
 /** Number / time formatting helpers shared by every page. */
 
 export function pct(v: number | null | undefined, digits = 1): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  if (v === null || v === undefined || Number.isNaN(v)) return "-";
   return `${(v * 100).toFixed(digits)}%`;
 }
 
 export function num(v: number | null | undefined, digits = 0): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  if (v === null || v === undefined || Number.isNaN(v)) return "-";
   return v.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits });
 }
 
 export function fixed(v: number | null | undefined, digits = 1): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  if (v === null || v === undefined || Number.isNaN(v)) return "-";
   return v.toFixed(digits);
 }
 
 export function minutes(v: number | null | undefined, digits = 1): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  if (v === null || v === undefined || Number.isNaN(v)) return "-";
   return `${v.toFixed(digits)} min`;
 }
 
 export function ms(v: number | null | undefined): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  if (v === null || v === undefined || Number.isNaN(v)) return "-";
   if (v >= 1000) return `${(v / 1000).toFixed(2)} s`;
   return `${Math.round(v)} ms`;
 }
@@ -80,7 +80,7 @@ export function clamp(v: number, lo: number, hi: number): number {
 
 /** Signed delta with arrow. `invert` = lower is better. */
 export function delta(v: number | null | undefined, opts: { pct?: boolean; digits?: number } = {}): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  if (v === null || v === undefined || Number.isNaN(v)) return "-";
   const sign = v > 0 ? "+" : "";
   const body = opts.pct ? `${(v * 100).toFixed(opts.digits ?? 1)} pp` : v.toFixed(opts.digits ?? 1);
   return `${sign}${body}`;

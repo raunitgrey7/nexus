@@ -13,9 +13,7 @@ from rich.table import Table
 
 from nexus.core.logging import configure_logging
 
-app = typer.Typer(
-    help="NEXUS — AI-native digital twin & autonomous operations platform", no_args_is_help=True
-)
+app = typer.Typer(help="NEXUS: AI-native digital twin & autonomous operations platform", no_args_is_help=True)
 if sys.platform == "win32":  # make the Windows console UTF-8 capable for tables / glyphs
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -135,7 +133,7 @@ def decide(
         candidate_plans=candidates,
         horizon_ticks=horizon_min * 60,
     )
-    console.print(f"[cyan]{fail_robot} failed — deciding…[/cyan]")
+    console.print(f"[cyan]{fail_robot} failed: deciding…[/cyan]")
     d = ops.decide(trigger=f"ROBOT_FAILURE:{fail_robot}")
     _print_decision(d)
     if out:
@@ -152,9 +150,9 @@ def _print_decision(d) -> None:  # type: ignore[no-untyped-def]
     base = d.baseline
     if base:
         table.add_row(
-            "—",
+            "-",
             "Do nothing (baseline)",
-            "—",
+            "-",
             f"{base.kpis.sla_breach_rate_projected:.1%}",
             f"{base.kpis.avg_fulfillment_min:.2f}",
             f"{base.kpis.throughput_per_hour:.0f}",
@@ -292,7 +290,7 @@ def demo(
     _print_decision(d)
     if d.status == "proposed":
         console.print(
-            "[yellow]Risk above the auto-approval limit — an operator approves the recommended plan.[/yellow]"
+            "[yellow]Risk above the auto-approval limit: an operator approves the recommended plan.[/yellow]"
         )
         ops.approve(d.id, actor="demo-operator")
     ops.execute(d.id, actor="demo-operator")

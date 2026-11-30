@@ -2,10 +2,10 @@
 
 Two complementary views of space:
 
-* :class:`GridMap` — a dense cell grid (cell types, zone membership, dynamic blockages). This is what
+* :class:`GridMap`: a dense cell grid (cell types, zone membership, dynamic blockages). This is what
   pathfinding and kinematics use. It is deliberately primitive (``bytearray``) because it is copied on
   every world fork.
-* :class:`SpatialGraph` — a *semantic* graph (``R7 is_inside Zone C``, ``Zone C adjacent_to Zone D``,
+* :class:`SpatialGraph`: a *semantic* graph (``R7 is_inside Zone C``, ``Zone C adjacent_to Zone D``,
   ``Order 8821 requires Shelf C-41``). It is derived from the world on demand and used by the agents,
   the risk checks and the natural-language explanations. This is the "spatial AI" layer: reasoning
   about relationships, not just coordinates.

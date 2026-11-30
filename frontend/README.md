@@ -1,4 +1,4 @@
-# NEXUS — Twin UI
+# NEXUS: Twin UI
 
 Control-room frontend for the NEXUS digital twin: a live 3D/2D view of the warehouse, KPI bar, event feed,
 decision pipeline (plan → simulate → risk → approve), what-if lab, forecasting, natural-language console,
@@ -48,7 +48,7 @@ All three are public and inlined at build time (pass them as Docker build args).
 
 | Route         | What it shows                                                                                                                                                                                                       |
 |---------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `/`           | **Live Twin** — full-bleed 3D view (instanced shelves, congestion-tinted zones, docks/chargers, blocked cells, hatched closed zones, robots coloured by status with id labels and remaining path, smooth interpolation), 2D canvas toggle, KPI bar, sim controls (play/pause/step/speed/reset/autopilot; `space` = play/pause), right panel (events / robots / orders / zones), fault-injection bar and **Decide now** (opens the decision drawer). |
+| `/`           | **Live Twin**: full-bleed 3D view (instanced shelves, congestion-tinted zones, docks/chargers, blocked cells, hatched closed zones, robots coloured by status with id labels and remaining path, smooth interpolation), 2D canvas toggle, KPI bar, sim controls (play/pause/step/speed/reset/autopilot; `space` = play/pause), right panel (events / robots / orders / zones), fault-injection bar and **Decide now** (opens the decision drawer). |
 | `/decisions`  | Decision history + detail: situation, baseline vs candidates table (recommended highlighted), actions with rationale, risk findings, approval panel (approve / reject / execute), baseline-vs-plan timeline chart, timings, LLM badge. |
 | `/whatif`     | What-If Lab: preset cards, custom scenario builder (mutation vocabulary with parameter forms, horizon, strategies, seeds), async run with polling, comparison table, KPI bar charts, timeline chart, best-strategy badge, narrative, history. |
 | `/forecast`   | Demand chart with prediction band, trend badge, capacity vs forecast rate, projected-utilization gauge, battery table, congestion bars (now vs projected with capacity marker), bottleneck list.                          |

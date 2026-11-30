@@ -59,7 +59,7 @@ FAULT_PRESETS: list[FaultPreset] = [
     FaultPreset(
         id="fail-r07",
         name="Robot R07 fails",
-        description="Motor fault, 45 min recovery — the signature incident.",
+        description="Motor fault, 45 min recovery: the signature incident.",
         event=InjectEventRequest(
             type="ROBOT_FAILURE", entity_id="R07", payload={"cause": "motor_fault", "recovery_ticks": 2700}
         ),
@@ -628,11 +628,11 @@ class LiveRuntime:
         with contextlib.suppress(ImportError):
             import nexus.optimization.strategy  # noqa: F401
         descriptions = {
-            "baseline": "FIFO orders, nearest idle robot, plain A* — the reference scheduler.",
+            "baseline": "FIFO orders, nearest idle robot, plain A*, the reference scheduler.",
             "optimized": "CP-SAT assignment, order batching, deadline sequencing, congestion-aware routing.",
             "optimized_greedy": "Optimizer stack with greedy assignment and no batching (ablation).",
             "ai_planner": "Optimized + periodic Planner agent; top playbook plan executed without simulation.",
-            "nexus_full": "Optimized + Planner + simulate-before-execute + risk gate — the full NEXUS loop.",
+            "nexus_full": "Optimized + Planner + simulate-before-execute + risk gate, the full NEXUS loop.",
         }
         return [{"name": n, "description": descriptions.get(n, "")} for n in sorted(STRATEGIES)]
 

@@ -3,9 +3,9 @@
 The recorder is an engine hook (``engine.hooks.append(recorder.hook)``). It samples every
 ``sample_every_ticks`` (one simulated minute by default) and keeps three bounded buffers:
 
-* ``samples`` — compact scalar samples (orders, backlog, breach, congestion, utilization, battery).
-* ``zone_occupancy`` — the last ``zone_window`` per-zone occupancy dicts (congestion trend).
-* ``robot_battery`` — the last ``battery_window`` per-robot battery dicts (drain-rate estimates).
+* ``samples``: compact scalar samples (orders, backlog, breach, congestion, utilization, battery).
+* ``zone_occupancy``: the last ``zone_window`` per-zone occupancy dicts (congestion trend).
+* ``robot_battery``: the last ``battery_window`` per-robot battery dicts (drain-rate estimates).
 
 The projected breach uses exactly the KPI definition in :mod:`nexus.simulation.metrics`
 (``(late + overdue_open) / (delivered + open)``) but is computed from the running stats and the open

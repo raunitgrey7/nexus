@@ -3,7 +3,7 @@
 Everything the rest of NEXUS needs from operations research goes through :class:`OptimizationEngine`:
 assignment planning (batching → weighted EDF → cost matrix → CP-SAT), failure reassignment,
 inventory repositioning proposals and pre-emptive charging candidates. The engine is *pure*: it
-returns tasks / event payloads and never emits events itself — the caller (a strategy or the plan
+returns tasks / event payloads and never emits events itself, the caller (a strategy or the plan
 executor) decides what becomes real.
 """
 

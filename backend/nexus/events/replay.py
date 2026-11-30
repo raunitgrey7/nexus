@@ -1,6 +1,6 @@
 """Replay: rebuild a world from a snapshot plus the external events recorded after it.
 
-Engine-produced events are *not* replayed — the deterministic engine regenerates them. Only external
+Engine-produced events are *not* replayed: the deterministic engine regenerates them. Only external
 inputs (scenario faults, agent plans, user commands) are re-injected at the tick they originally
 happened. This is the lockstep-simulation model: small logs, exact reconstruction.
 """

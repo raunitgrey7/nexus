@@ -5,7 +5,7 @@
 * ``key`` deduplication makes external commands idempotent: delivering the same command twice
   (retry, duplicate WebSocket frame, agent re-run) applies it once.
 * Sinks (Postgres writer, WebSocket bridge, metrics) receive every appended event synchronously;
-  sinks must be cheap — heavy work belongs in a queue on the sink side.
+  sinks must be cheap: heavy work belongs in a queue on the sink side.
 """
 
 from __future__ import annotations

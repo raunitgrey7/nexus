@@ -56,12 +56,12 @@ Greedy and deterministic over the urgency sequence: the most urgent unbatched or
 urgency order while items fit the robot capacity and the batch stays below `batch_max`; every zone a candidate touches
 must be within `max_hops` (1.0 ≈ across one corridor) of a zone the batch already touches; HIGH seeds accept only
 same-zone companions and CRITICAL seeds are capped at two orders. Batching is the single biggest capacity lever in the
-platform — it roughly doubles the capacity of the small layout (`docs/BENCHMARKS.md`).
+platform, it roughly doubles the capacity of the small layout (`docs/BENCHMARKS.md`).
 
 ## Assignment (`assignment.py`)
 
 **Cost model.** For every (robot *r*, batch *b*): the exact walking distance from the robot to the best first pick (one
-BFS distance field per robot, reused for every batch — never an A* per pair), a pre-computed nearest-neighbour tour over
+BFS distance field per robot, reused for every batch, never an A* per pair), a pre-computed nearest-neighbour tour over
 the remaining picks and the closest open dock (Manhattan × 1.25 detour), the predicted finish tick and lateness per order,
 the battery need (infeasible if the robot cannot make it), the congestion of the zones touched and the routing-policy
 penalty sampled at the pick cells:
@@ -88,7 +88,7 @@ construction); costs are scaled ×1000 to integers; `num_search_workers = 1`, `r
 
 **Fallbacks.** `solve(problem, method="auto")`: a greedy fast path when one side has a single element (provably
 optimal), else CP-SAT → Hungarian (`scipy.optimize.linear_sum_assignment` on the padded matrix) → greedy cheapest-edge.
-`AssignmentResult` records `method, solve_ms, objective, evaluated` (the number of feasible robot–batch alternatives —
+`AssignmentResult` records `method, solve_ms, objective, evaluated` (the number of feasible robot to batch alternatives , 
 the "evaluated N allocations" in explanations), `assigned, status`.
 
 ## Genetic allocator (`genetic.py`)
@@ -115,8 +115,8 @@ inside forked worlds and worker processes.
 
 ## The `optimized` strategy (`strategy.py`)
 
-Every `max(assign_every=5, robots // 10)` ticks — or immediately after a structural event (`ROBOT_FAILURE`,
-`ROBOT_RECOVERED`, `ZONE_*`, `DOCK_*`, `TASK_CANCELLED`, `ROBOT_ADDED`) — the strategy: expires routing policies →
+Every `max(assign_every=5, robots // 10)` ticks, or immediately after a structural event (`ROBOT_FAILURE`,
+`ROBOT_RECOVERED`, `ZONE_*`, `DOCK_*`, `TASK_CANCELLED`, `ROBOT_ADDED`), the strategy: expires routing policies →
 sends idle robots below the low threshold + margin (or below 55 % when nothing is pending) to charge → sequences pending
 orders (weighted EDF) → batches them (`batch_max=3`) → builds the cost matrix → solves (`method="auto"`) → emits
 `TASK_CREATED` for every pair. `route()` uses A* with the policy's cost function. The agents steer it at runtime through
@@ -136,5 +136,5 @@ Cost matrices are built from cached BFS fields; CP-SAT is bounded at 0.2 s per r
 (`_failed_signature`). Indicative numbers from development (old calibration, seed 42, uncontended): small 120 min
 baseline 3.04 % → optimized 0.00 % projected SLA breach and 2.91 → 1.76 min average fulfillment; medium 60 min
 0.42 % → 0.14 %; large 30 min 2.34 % → 1.09 %. Simulation speed with the optimizer is ≈2.3k / 0.6k / 0.2k ticks/s for
-small / medium / large. These are illustrative — the authoritative numbers, produced by identical worlds with an incident
+small / medium / large. These are illustrative, the authoritative numbers, produced by identical worlds with an incident
 schedule, are in `docs/BENCHMARKS.md`.

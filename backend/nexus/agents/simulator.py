@@ -1,7 +1,7 @@
 """Simulator agent: evaluates plans (and what-if scenarios) in forked worlds.
 
 A :class:`SimJob` is fully serialisable (world bytes, pickled strategy, plan dict, scheduled faults),
-so jobs run either in-process or in a persistent :class:`ProcessPoolExecutor` — the engine is pure
+so jobs run either in-process or in a persistent :class:`ProcessPoolExecutor`, the engine is pure
 Python, so processes (not threads) are what buy parallelism. Results are plain dicts converted to
 :class:`SimulationOutcome`.
 """

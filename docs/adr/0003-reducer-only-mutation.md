@@ -1,4 +1,4 @@
-# ADR 0003 — Only the reducer mutates the world
+# ADR 0003: Only the reducer mutates the world
 
 **Status:** accepted (2026-08-30)
 

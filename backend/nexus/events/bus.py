@@ -86,6 +86,6 @@ class AsyncBridge:
         for q in list(self.queues):
             if q.full():
                 with contextlib.suppress(asyncio.QueueEmpty):
-                    q.get_nowait()  # drop oldest — live streams prefer freshness over completeness
+                    q.get_nowait()  # drop oldest: live streams prefer freshness over completeness
             with contextlib.suppress(asyncio.QueueFull):
                 q.put_nowait(item)

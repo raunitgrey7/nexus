@@ -112,7 +112,7 @@ export function WhatIfResults({ result }: { result: WhatIfResult | null }) {
           </Badge>
         ))}
       </div>
-      {pending && <Loading label={result.status === "queued" ? "Queued — forking worlds" : "Simulating strategies in forked worlds"} />}
+      {pending && <Loading label={result.status === "queued" ? "Queued: forking worlds" : "Simulating strategies in forked worlds"} />}
       {result.status === "failed" && <div className="rounded border border-bad/40 bg-bad/10 p-2 text-xs text-bad">{result.error ?? "Evaluation failed"}</div>}
       {result.status === "done" && (
         <>
@@ -144,10 +144,10 @@ export function WhatIfResults({ result }: { result: WhatIfResult | null }) {
                     </Td>
                     <Td align="right">1</Td>
                     <Td align="right">{pct(result.reference.kpis.sla_breach_rate_projected)}</Td>
-                    <Td align="right">—</Td>
+                    <Td align="right">-</Td>
                     <Td align="right">{fixed(result.reference.kpis.avg_fulfillment_min)}m</Td>
                     <Td align="right">{num(result.reference.kpis.throughput_per_hour)}</Td>
-                    <Td align="right">—</Td>
+                    <Td align="right">-</Td>
                     <Td align="right">{fixed(result.reference.kpis.congestion_index, 2)}</Td>
                     <Td align="right">{pct(result.reference.kpis.robot_utilization, 0)}</Td>
                   </tr>

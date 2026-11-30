@@ -7,7 +7,8 @@ import { C } from "@/lib/colors";
 import { simTimeLabel } from "@/lib/format";
 import type { ConnectionState } from "@/lib/types";
 import { useTwinStore } from "@/store/twinStore";
-import { pageTitle } from "./Rail";
+import { GuideButton } from "@/components/guide/Guide";
+import { pageHint, pageTitle } from "./Rail";
 
 const CONN: Record<ConnectionState, { color: string; label: string; pulse?: boolean }> = {
   idle: { color: C.dim, label: "idle" },
@@ -29,12 +30,14 @@ export function TopBar() {
       <div className="flex items-center gap-2">
         <span className="inline-block h-2.5 w-2.5 rounded-sm bg-accent shadow-[0_0_10px_#22d3ee]" />
         <span className="text-sm font-bold tracking-[0.22em] text-text">NEXUS</span>
-        <span className="hidden text-[10px] uppercase tracking-widest text-dim lg:inline">Digital twin · autonomous ops</span>
+        <span className="hidden text-[10px] uppercase tracking-widest text-dim 2xl:inline">Digital twin · autonomous ops</span>
       </div>
       <span className="text-dim">/</span>
-      <span className="text-xs font-semibold text-muted">{pageTitle(pathname)}</span>
+      <span className="shrink-0 text-xs font-semibold text-text">{pageTitle(pathname)}</span>
+      <span className="hidden min-w-0 truncate text-[11px] text-muted md:inline">{pageHint(pathname)}</span>
 
-      <div className="ml-auto flex items-center gap-3">
+      <div className="ml-auto flex shrink-0 items-center gap-3">
+        <GuideButton />
         <div className="flex items-center gap-2 rounded border border-border bg-bg px-2 py-1">
           <span className="label">Sim</span>
           <span className="num text-xs text-text">{simTimeLabel(simTime)}</span>
@@ -48,13 +51,24 @@ export function TopBar() {
         <div className="hidden items-center gap-1.5 xl:flex">
           {status && (
             <>
-              <Badge color={C.muted}>{status.scale}</Badge>
-              <Badge color={C.accent}>{status.strategy}</Badge>
+              <Badge color={C.muted} title="Warehouse size: small is 12 robots and about 400 orders an hour">
+                {status.scale}
+              </Badge>
+              <Badge color={C.accent} title="How work is dispatched right now. baseline: first come, first served. optimized: CP-SAT assignment, batching and congestion-aware routing.">
+                {status.strategy}
+              </Badge>
               <Badge color={C.muted} mono>
                 seed {status.seed}
               </Badge>
               {status.autopilot && <Badge color={C.violet}>autopilot</Badge>}
-              <Badge color={status.llm.available ? C.violet : C.dim} title={`${status.llm.model} @ ${status.llm.url}`}>
+              <Badge
+                color={status.llm.available ? C.violet : C.dim}
+                title={
+                  status.llm.available
+                    ? `Plans are proposed by ${status.llm.model}, then validated, simulated and risk-checked`
+                    : "No language model on this server. Plans come from deterministic playbooks and are still validated, simulated and risk-checked."
+                }
+              >
                 LLM {status.llm.available ? "on" : "off"}
               </Badge>
             </>

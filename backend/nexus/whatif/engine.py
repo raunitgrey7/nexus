@@ -203,7 +203,7 @@ class WhatIfEngine:
             first = comparison[0]
             if len(comparison) > 1 and worst["sla_breach_rate_projected"] > 0:
                 parts.append(
-                    f"Best strategy: {best} — SLA breach {first['sla_breach_rate_projected']:.1%} vs {worst['sla_breach_rate_projected']:.1%} for {worst['strategy']}."
+                    f"Best strategy: {best}: SLA breach {first['sla_breach_rate_projected']:.1%} vs {worst['sla_breach_rate_projected']:.1%} for {worst['strategy']}."
                 )
             else:
                 parts.append(f"Best strategy: {best}.")

@@ -63,7 +63,7 @@ export function OrdersTable() {
                 <Td align="right" className="text-muted">
                   {o.lines.filter((l) => l.picked).length}/{o.lines.length}
                 </Td>
-                <Td className="num text-muted">{o.robot_id ?? <span className="text-dim">—</span>}</Td>
+                <Td className="num text-muted">{o.robot_id ?? <span className="text-dim">-</span>}</Td>
                 <Td align="right" className={overdue ? "text-bad" : soon ? "text-warn" : "text-muted"}>
                   {ticksToCountdown(remaining, tickSeconds)}
                 </Td>

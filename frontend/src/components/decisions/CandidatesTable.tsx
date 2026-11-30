@@ -39,7 +39,7 @@ export function CandidatesTable({ decision, selectedPlanId, onSelect, compact }:
         className={`cursor-pointer transition-colors hover:bg-panel-2 ${selected ? "bg-accent/5" : ""}`}
         style={{ boxShadow: recommended ? `inset 3px 0 0 ${C.violet}` : selected ? `inset 3px 0 0 ${C.accent}` : undefined }}
       >
-        <Td className="num text-dim">{isBaseline ? "—" : (p!.rank ?? "—")}</Td>
+        <Td className="num text-dim">{isBaseline ? "-" : (p!.rank ?? "-")}</Td>
         <Td className="max-w-[260px]">
           <div className="flex items-center gap-1.5">
             {recommended && <Star size={11} className="shrink-0 text-violet" fill={C.violet} />}
@@ -64,7 +64,7 @@ export function CandidatesTable({ decision, selectedPlanId, onSelect, compact }:
         </Td>
         <Td>
           {breach === undefined ? (
-            <span className="text-dim">—</span>
+            <span className="text-dim">-</span>
           ) : (
             <div className="flex items-center gap-2">
               <Bar value={breach / maxBreach} color={breachColor(breach)} className="w-20" />
@@ -75,15 +75,15 @@ export function CandidatesTable({ decision, selectedPlanId, onSelect, compact }:
           )}
         </Td>
         <Td align="right" className="text-muted">
-          {k ? `${fixed(k.avg_fulfillment_min)}m` : "—"}
+          {k ? `${fixed(k.avg_fulfillment_min)}m` : "-"}
         </Td>
         <Td align="right" className="text-muted">
-          {k ? num(k.throughput_per_hour) : "—"}
+          {k ? num(k.throughput_per_hour) : "-"}
         </Td>
         <Td align="right" className="text-muted">
-          {k ? fixed(k.congestion_index, 2) : "—"}
+          {k ? fixed(k.congestion_index, 2) : "-"}
         </Td>
-        <Td>{isBaseline ? <span className="text-dim">—</span> : <RiskBadge level={p!.risk?.level} />}</Td>
+        <Td>{isBaseline ? <span className="text-dim">-</span> : <RiskBadge level={p!.risk?.level} />}</Td>
       </tr>
     );
   };

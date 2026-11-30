@@ -93,16 +93,16 @@ def template_explanation(decision: DecisionModel, situation: Situation | None, h
         sim = plan.simulation
         if base is not None:
             sentences.append(
-                f"Recommended plan #{plan.rank or 1} — {plan.name}: {describe_actions(plan)}. Estimated impact: SLA breach {base.kpis.sla_breach_rate_projected:.1%} → {sim.kpis.sla_breach_rate_projected:.1%}, "
+                f"Recommended plan #{plan.rank or 1}, {plan.name}: {describe_actions(plan)}. Estimated impact: SLA breach {base.kpis.sla_breach_rate_projected:.1%} → {sim.kpis.sla_breach_rate_projected:.1%}, "
                 f"average fulfillment {base.kpis.avg_fulfillment_min:.1f} → {sim.kpis.avg_fulfillment_min:.1f} min, throughput {base.kpis.throughput_per_hour:.0f} → {sim.kpis.throughput_per_hour:.0f} orders/h."
             )
         else:
-            sentences.append(f"Recommended plan — {plan.name}: {describe_actions(plan)}.")
+            sentences.append(f"Recommended plan, {plan.name}: {describe_actions(plan)}.")
         if plan.risk is not None:
             notable = [f.message for f in plan.risk.findings if f.severity not in ("info",)]
             risk_txt = f"Risk {plan.risk.level}" + (f" ({notable[0]})" if notable else "")
             sentences.append(
-                f"{risk_txt}; {'auto-approved' if decision.approval.auto_approved else 'awaiting operator approval'} — {decision.approval.reason}"
+                f"{risk_txt}; {'auto-approved' if decision.approval.auto_approved else 'awaiting operator approval'}: {decision.approval.reason}"
             )
     else:
         sentences.append("No plan improved on doing nothing; no action is recommended.")

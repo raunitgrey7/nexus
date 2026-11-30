@@ -78,7 +78,7 @@ class Forecaster:
         verb = {"rising": "rising to", "falling": "easing to", "flat": "steady at"}[demand.trend]
         change_txt = f" ({change:+.0f}%)" if cur > 1e-9 and abs(change) >= 1 else ""
         util = demand.projected_utilization
-        util_txt = f"projected utilization {util:.2f}" + (" — above capacity" if util > 1.0 else "")
+        util_txt = f"projected utilization {util:.2f}" + (", above capacity" if util > 1.0 else "")
         sentences.append(
             f"Demand {verb} ~{fc:.0f} orders/h{change_txt} over the next {demand.horizon_min} min; {util_txt}."
         )

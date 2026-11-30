@@ -53,7 +53,7 @@ All optional (defaults suit a laptop demo); see `../.env.example`.
 | Variable | Default | Meaning |
 |---|---|---|
 | `NEXUS_DATABASE_URL` | unset (in-memory) | e.g. `postgresql+asyncpg://nexus:nexus@localhost:5432/nexus` or `sqlite+aiosqlite:///./nexus.db` |
-| `NEXUS_REDIS_URL` | unset | e.g. `redis://localhost:6379/0` — publishes live frames on `nexus:live` |
+| `NEXUS_REDIS_URL` | unset | e.g. `redis://localhost:6379/0`, publishes live frames on `nexus:live` |
 | `NEXUS_SNAPSHOT_EVERY_TICKS` | 600 | world snapshot cadence |
 | `NEXUS_LLM_ENABLED` / `NEXUS_OLLAMA_URL` / `NEXUS_LLM_MODEL` | true / `http://localhost:11434` / `qwen2.5:7b` | local LLM |
 | `NEXUS_LLM_TIMEOUT_S` / `NEXUS_LLM_TEMPERATURE` | 90 / 0.2 | |
@@ -69,7 +69,7 @@ All optional (defaults suit a laptop demo); see `../.env.example`.
 ## Tests and quality gates
 
 ```bash
-uv run pytest -q                          # 92 tests (~2–3 min; `-m "not slow"` skips the 3-hour small-scale run)
+uv run pytest -q                          # 92 tests (~2 to 3 min; `-m "not slow"` skips the 3-hour small-scale run)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy nexus
 uv run python scripts/smoke_sim.py small 3600     # determinism + fork + replay gate

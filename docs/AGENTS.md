@@ -36,7 +36,7 @@ flowchart LR
 | **Risk agent** | `risk.py` · `RiskAgent.assess()` | Produces a `RiskReport` from diagnostics, baseline comparison, validation errors, capacity headroom and **stability re-runs** (the recommended plan re-simulated under derived random streams; `NEXUS_RISK_SEEDS`). Thresholds are in `docs/SAFETY.md`. |
 | **Approval policy** | `policy.py` · `ApprovalPolicy` | `NOOP` plans are auto-approved; other plans need a simulation and a risk report; auto-approval requires `risk.level ≤ NEXUS_AUTO_APPROVE_MAX_RISK` (default `LOW`) **and** a projected SLA-breach improvement ≥ `NEXUS_AUTO_APPROVE_MIN_GAIN` (default 2 pp); everything else is `policy="human"` with the reason spelled out. |
 | **Executor** | `executor.py` · `PlanExecutor` | Translates validated actions into events (and strategy parameter changes). Every event carries `origin="agent"`, `cause=<plan id>` and an idempotency key `"{plan}:{action}:{n}:{type}"`, so executing a plan twice is a no-op and every change is attributable. The same executor runs against forks (evaluation) and the live world (after approval). |
-| **Explanation** | `explain.py` · `explain_decision()` | A numbers-first briefing built from the decision record ("R07 failure (motor fault) will increase average order fulfillment time by X% over the next 90 minutes … I evaluated N candidate plans in T s … Recommended plan #k — … Estimated impact: SLA breach A → B … Risk LOW; auto-approved"). When the LLM is available it may rewrite the text for fluency, but the rewrite is discarded if any number changes or the text balloons. |
+| **Explanation** | `explain.py` · `explain_decision()` | A numbers-first briefing built from the decision record ("R07 failure (motor fault) will increase average order fulfillment time by X% over the next 90 minutes … I evaluated N candidate plans in T s … Recommended plan #k, … Estimated impact: SLA breach A → B … Risk LOW; auto-approved"). When the LLM is available it may rewrite the text for fluency, but the rewrite is discarded if any number changes or the text balloons. |
 
 ### Action vocabulary
 
@@ -46,7 +46,7 @@ Plans are lists of typed actions (`ActionModel` in `nexus/api/schemas.py`): `REA
 Parameters and effects are tabulated in `docs/API.md`. Notable executor behaviour:
 
 * `REASSIGN_TASKS` cancels the tasks of `from_robots` (and idle-at-start tasks of the helpers), then re-plans the most
-  urgent pending orders — zone-focused first — with `OptimizationEngine.plan_assignments` restricted to `to_robots`.
+  urgent pending orders, zone-focused first, with `OptimizationEngine.plan_assignments` restricted to `to_robots`.
 * `SEND_TO_CHARGE` with `after_current_task` registers robots in the strategy's `pending_charge` set; otherwise it
   reserves a charger and emits `BATTERY_LOW` + `ROBOT_STATUS_CHANGED(to_charger)` (cancelling a task if needed).
 * `REROUTE_AVOID_ZONE` / `PREFER_CORRIDOR` / `SET_ZONE_CAPACITY` mutate the strategy's `RoutingPolicy` (with expiry)
@@ -63,7 +63,7 @@ Parameters and effects are tabulated in `docs/API.md`. Notable executor behaviou
 | `situation` | `Situation.to_dict()` plus request context, horizon, `allocations_considered`, `executed_tick` / `executed_events` after execution |
 | `baseline` | `SimulationOutcome` of the do-nothing reference over the horizon (KPIs, score, timeline, diagnostics) |
 | `candidates` | every `PlanModel` with `actions`, `feasible`, `validation_errors`, `optimized`, `simulation` (`delta_vs_baseline`, `score`, `timeline`), `risk` (top 3) and `rank` |
-| `recommended_plan_id` | the best-scoring feasible plan — or the reference plan when nothing beats doing nothing |
+| `recommended_plan_id` | the best-scoring feasible plan, or the reference plan when nothing beats doing nothing |
 | `approval` | `ApprovalModel(policy, auto_approved, reason, approved_by, approved_tick)` |
 | `explanation` | the operator briefing |
 | `timings` | `forecast_ms`, `planning_ms`, `optimization_ms`, `simulation_ms`, `risk_ms`, `llm_ms`, `total_ms` |
@@ -72,7 +72,7 @@ Parameters and effects are tabulated in `docs/API.md`. Notable executor behaviou
 Ranking: feasible plans sorted by `(score, number of actions, id)`; the score is the optimization objective over the
 horizon KPIs (`docs/OPTIMIZATION.md`). The pipeline emits `PLAN_PROPOSED` (and `PLAN_APPROVED` when auto-approved),
 `approve/reject` emit `PLAN_APPROVED` / `PLAN_REJECTED` with the actor, and `execute` emits `PLAN_EXECUTED` after the
-executor's events. A typical small-scale decision with 6–8 candidates over a 60–90 minute horizon takes 5–10 s on four
+executor's events. A typical small-scale decision with 6 to 8 candidates over a 60 to 90 minute horizon takes 5 to 10 s on four
 worker processes; `timings` in the record and the `nexus_planning_latency_seconds` histogram track it.
 
 ## LLM contract (`nexus/llm`)
@@ -83,7 +83,7 @@ worker processes; `timings` in the record and the `nexus_planning_latency_second
   and retries once with the validation error fed back; on failure it returns `None` and the caller falls back.
 * Prompts live in `nexus/llm/prompts.py` (`PLANNER_SYSTEM` with the closed action vocabulary, `EXPLAIN_SYSTEM`,
   `NLQ_INTENT_SYSTEM`, `NLQ_ANSWER_SYSTEM`).
-* `NullLLM` is an always-unavailable client used by tests, benchmarks and air-gapped deployments — every feature works
+* `NullLLM` is an always-unavailable client used by tests, benchmarks and air-gapped deployments, every feature works
   with it, deterministically.
 
 ## Agentic strategies (`strategy.py`)
@@ -91,9 +91,9 @@ worker processes; `timings` in the record and the `nexus_planning_latency_second
 Both subclass the `optimized` scheduler and add a planning cycle every `decide_every` ticks (900) or on a trigger event
 (`ROBOT_FAILURE`, `ZONE_CLOSED`, `DOCK_CLOSED`, `AISLE_BLOCKED`, `CHARGER_DISABLED`) subject to a `cooldown` (300):
 
-* `ai_planner` — runs the Planner (playbooks; LLM only if `use_llm=True`), validates, and executes the top-ranked
+* `ai_planner`: runs the Planner (playbooks; LLM only if `use_llm=True`), validates, and executes the top-ranked
   playbook plan **without** simulation: an "LLM-assisted operator".
-* `nexus_full` — simulates the reference plus up to `candidates` (4) plans in-process over `sim_horizon` (1200 ticks),
+* `nexus_full`: simulates the reference plus up to `candidates` (4) plans in-process over `sim_horizon` (1200 ticks),
   keeps the best only if it beats doing nothing, runs the risk agent and executes unless the level reaches `risk_gate`
   (`HIGH`): the complete NEXUS loop inside a benchmark run.
 

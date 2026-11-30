@@ -2,7 +2,7 @@
 
 Persisted: non-ephemeral events (append-only), periodic world snapshots (pickled, with digest and
 KPIs), decisions and what-if results (JSON). When ``NEXUS_DATABASE_URL`` is unset the runtime uses
-:class:`NullPersistence` and everything stays in memory — the platform is fully functional without a
+:class:`NullPersistence` and everything stays in memory, the platform is fully functional without a
 database; the database adds durability and history across restarts.
 """
 
