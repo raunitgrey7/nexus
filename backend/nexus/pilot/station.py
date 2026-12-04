@@ -297,19 +297,22 @@ def render_report(case: PilotCase, results: list[tuple[str, CaseResult]]) -> str
         "recharges",
         "conveyor_stops",
         "human_minutes",
+        "payload_margin_kg",
     ]
     lines += ["| run | " + " | ".join(keys) + " | stop rules fired |", "|---" * (len(keys) + 2) + "|"]
     for name, res in results:
         vals = []
         for k in keys:
             x = res.mean(k)
-            vals.append(f"{x:.1%}" if k == "robot_share" else f"{x:.1f}")
+            vals.append(
+                f"{x:.1%}" if k == "robot_share" else f"{x:.2f}" if k == "payload_margin_kg" else f"{x:.1f}"
+            )
         fired = ", ".join(f"{t} ({c}/{n})" for t, c in res.fired.items() if c) or "none"
         lines.append(f"| {name} | " + " | ".join(vals) + f" | {fired} |")
     lines += [
         "",
         f"Target: {results[0][1].mean('target_per_hour'):.0f} objects per hour. "
-        f"Payload margin: {results[0][1].mean('payload_margin_kg'):.2f} kg.",
+        "Payload margin (robot payload minus object mass) is given per run in the table.",
         "",
     ]
     return "\n".join(lines)
