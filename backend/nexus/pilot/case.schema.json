@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/raunitgrey7/nexus/blob/main/backend/nexus/pilot/case.schema.json",
+  "title": "Nexus pilot case",
+  "description": "One robot at one fixed station. This is the file `python -m nexus.pilot case.json` reads today. Units are fixed per input and given in each description.",
+  "type": "object",
+  "required": [
+    "name",
+    "inputs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer",
+      "default": 42,
+      "description": "Seed of the random draws. Same file, same seed, same result."
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Free text shown at the top of the report: where the needs sheet and the provider data come from."
+    },
+    "inputs": {
+      "type": "object",
+      "required": [
+        "arrival_interval_s",
+        "shifts_per_day",
+        "shift_hours",
+        "days",
+        "object_mass_kg",
+        "robot_payload_kg",
+        "battery_autonomy_min",
+        "recharge_min",
+        "cycle_time_mean_s",
+        "cycle_time_sd_s",
+        "pick_success_rate",
+        "retries_before_help",
+        "intervention_min",
+        "buffer_capacity",
+        "cart_capacity",
+        "cart_swap_s",
+        "human_s_per_object",
+        "mtbf_hours",
+        "repair_min"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "arrival_interval_s": {
+          "$ref": "#/$defs/sourced",
+          "description": "Time between two objects arriving at the station. Unit: s."
+        },
+        "shifts_per_day": {
+          "$ref": "#/$defs/sourced",
+          "description": "Shifts worked per day. Unit: count."
+        },
+        "shift_hours": {
+          "$ref": "#/$defs/sourced",
+          "description": "Length of one shift. Unit: h."
+        },
+        "days": {
+          "$ref": "#/$defs/sourced",
+          "description": "Days simulated. Unit: count."
+        },
+        "object_mass_kg": {
+          "$ref": "#/$defs/sourced",
+          "description": "Mass of one object. Unit: kg."
+        },
+        "robot_payload_kg": {
+          "$ref": "#/$defs/sourced",
+          "description": "Load the robot may carry in the grip used at this station. Unit: kg."
+        },
+        "battery_autonomy_min": {
+          "$ref": "#/$defs/sourced",
+          "description": "Working time on one charge. Unit: min."
+        },
+        "recharge_min": {
+          "$ref": "#/$defs/sourced",
+          "description": "Time the robot is away once the battery is empty (recharge or battery swap). Unit: min."
+        },
+        "cycle_time_mean_s": {
+          "$ref": "#/$defs/sourced",
+          "description": "Mean time of one attempt on one object. Unit: s."
+        },
+        "cycle_time_sd_s": {
+          "$ref": "#/$defs/sourced",
+          "description": "Standard deviation of the attempt time. Unit: s."
+        },
+        "pick_success_rate": {
+          "$ref": "#/$defs/sourced",
+          "description": "Probability that one attempt succeeds. Unit: ratio 0 to 1."
+        },
+        "retries_before_help": {
+          "$ref": "#/$defs/sourced",
+          "description": "Failed attempts allowed after the first before a person steps in. Unit: count."
+        },
+        "intervention_min": {
+          "$ref": "#/$defs/sourced",
+          "description": "Time a person needs to take the object and clear the station. Unit: min."
+        },
+        "buffer_capacity": {
+          "$ref": "#/$defs/sourced",
+          "description": "Objects the conveyor can hold before it stops. Unit: objects."
+        },
+        "cart_capacity": {
+          "$ref": "#/$defs/sourced",
+          "description": "Objects the output cart holds before it is swapped. Unit: objects."
+        },
+        "cart_swap_s": {
+          "$ref": "#/$defs/sourced",
+          "description": "Time to swap a full cart. Unit: s."
+        },
+        "human_s_per_object": {
+          "$ref": "#/$defs/sourced",
+          "description": "Time a person takes per object when the buffer overflows. Unit: s."
+        },
+        "mtbf_hours": {
+          "$ref": "#/$defs/sourced",
+          "description": "Mean working time between two breakdowns. Unit: h."
+        },
+        "repair_min": {
+          "$ref": "#/$defs/sourced",
+          "description": "Time to get the robot working again after a breakdown. Unit: min."
+        }
+      }
+    },
+    "stop_rules": {
+      "type": "array",
+      "description": "The pilot stops when a rule holds for one shift.",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "op",
+          "threshold"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "enum": [
+              "objects_arrived",
+              "robot_objects",
+              "human_objects",
+              "robot_share",
+              "robot_per_hour",
+              "target_per_hour",
+              "interventions",
+              "breakdowns",
+              "recharges",
+              "cart_swaps",
+              "conveyor_stops",
+              "human_minutes",
+              "payload_margin_kg"
+            ]
+          },
+          "op": {
+            "enum": [
+              "<",
+              "<=",
+              ">",
+              ">="
+            ]
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "source": {
+            "enum": [
+              "needs_sheet",
+              "provider",
+              "assumed"
+            ],
+            "default": "assumed"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "description": "What-if runs: the base case with some inputs replaced. Replaced values are reported as assumed.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "overrides"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "overrides": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "arrival_interval_s": {
+                "type": "number"
+              },
+              "shifts_per_day": {
+                "type": "number"
+              },
+              "shift_hours": {
+                "type": "number"
+              },
+              "days": {
+                "type": "number"
+              },
+              "object_mass_kg": {
+                "type": "number"
+              },
+              "robot_payload_kg": {
+                "type": "number"
+              },
+              "battery_autonomy_min": {
+                "type": "number"
+              },
+              "recharge_min": {
+                "type": "number"
+              },
+              "cycle_time_mean_s": {
+                "type": "number"
+              },
+              "cycle_time_sd_s": {
+                "type": "number"
+              },
+              "pick_success_rate": {
+                "type": "number"
+              },
+              "retries_before_help": {
+                "type": "number"
+              },
+              "intervention_min": {
+                "type": "number"
+              },
+              "buffer_capacity": {
+                "type": "number"
+              },
+              "cart_capacity": {
+                "type": "number"
+              },
+              "cart_swap_s": {
+                "type": "number"
+              },
+              "human_s_per_object": {
+                "type": "number"
+              },
+              "mtbf_hours": {
+                "type": "number"
+              },
+              "repair_min": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sourced": {
+      "type": "object",
+      "required": [
+        "value",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "source": {
+          "enum": [
+            "needs_sheet",
+            "provider",
+            "assumed"
+          ],
+          "description": "needs_sheet: measured or stated by the buyer. provider: taken from a robot data provider. assumed: from no source, to be replaced."
+        },
+        "note": {
+          "type": "string",
+          "description": "Where the value comes from, or why it was assumed."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "name": "Carton unloading at a fixed conveyor station, robot R1 (fictional site, fictional robot)",
+  "seed": 42,
+  "origin": {
+    "needs sheet": "Fictional. Written to show the format, not taken from a buyer.",
+    "provider data": "Fictional. Robot R1 does not exist; no value here comes from a real data provider."
+  },
+  "inputs": {
+    "arrival_interval_s": {
+      "value": 36,
+      "source": "needs_sheet",
+      "note": "100 cartons per hour, as counted by the buyer over one shift"
+    },
+    "shifts_per_day": {
+      "value": 2,
+      "source": "needs_sheet",
+      "note": "two shifts"
+    },
+    "shift_hours": {
+      "value": 8,
+      "source": "needs_sheet",
+      "note": "8 h shifts"
+    },
+    "days": {
+      "value": 5,
+      "source": "assumed",
+      "note": "one working week simulated"
+    },
+    "object_mass_kg": {
+      "value": 2.5,
+      "source": "needs_sheet",
+      "note": "heaviest carton on the line"
+    },
+    "robot_payload_kg": {
+      "value": 5,
+      "source": "provider",
+      "note": "fictional figure standing in for a sourced payload, two hands"
+    },
+    "battery_autonomy_min": {
+      "value": 150,
+      "source": "provider",
+      "note": "fictional figure standing in for a measured autonomy"
+    },
+    "recharge_min": {
+      "value": 60,
+      "source": "assumed",
+      "note": "no published charge time"
+    },
+    "cycle_time_mean_s": {
+      "value": 25,
+      "source": "assumed",
+      "note": "to measure on the buyer's own cartons"
+    },
+    "cycle_time_sd_s": {
+      "value": 4,
+      "source": "assumed",
+      "note": ""
+    },
+    "pick_success_rate": {
+      "value": 0.9,
+      "source": "assumed",
+      "note": "to measure on the buyer's own cartons"
+    },
+    "retries_before_help": {
+      "value": 1,
+      "source": "assumed",
+      "note": "one retry, then a person steps in"
+    },
+    "intervention_min": {
+      "value": 2,
+      "source": "assumed",
+      "note": ""
+    },
+    "buffer_capacity": {
+      "value": 8,
+      "source": "needs_sheet",
+      "note": "cartons the conveyor holds before it stops"
+    },
+    "cart_capacity": {
+      "value": 30,
+      "source": "needs_sheet",
+      "note": "cartons per output cart"
+    },
+    "cart_swap_s": {
+      "value": 45,
+      "source": "assumed",
+      "note": ""
+    },
+    "human_s_per_object": {
+      "value": 9,
+      "source": "needs_sheet",
+      "note": "a person's current time per carton"
+    },
+    "mtbf_hours": {
+      "value": 60,
+      "source": "assumed",
+      "note": "no published failure rate"
+    },
+    "repair_min": {
+      "value": 45,
+      "source": "assumed",
+      "note": "no published repair delay"
+    }
+  },
+  "stop_rules": [
+    {
+      "metric": "robot_share",
+      "op": "<",
+      "threshold": 0.8,
+      "source": "needs_sheet",
+      "note": "the robot must take at least 80% of the cartons"
+    },
+    {
+      "metric": "interventions",
+      "op": ">",
+      "threshold": 12,
+      "note": "more than 12 calls for help in a shift"
+    },
+    {
+      "metric": "payload_margin_kg",
+      "op": "<",
+      "threshold": 1.0,
+      "note": "less than 1 kg of payload margin"
+    }
+  ],
+  "variants": [
+    {
+      "name": "battery swap in 5 min",
+      "overrides": {
+        "recharge_min": 5
+      }
+    },
+    {
+      "name": "pick success 75%",
+      "overrides": {
+        "pick_success_rate": 0.75
+      }
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 import json
+from pathlib import Path
 
 import pytest
 
-from nexus.pilot import PilotCase, Sourced, StopRule, load_case, render_report, run_case
+from nexus.pilot import PilotCase, Sourced, StopRule, load_case, render_report, run_case, station
 from nexus.pilot.station import FIELDS, simulate
 
 BASE = {
@@ -102,3 +103,43 @@ def test_load_case_validates(tmp_path):
         load_case(p)
     with pytest.raises(ValueError):
         Sourced(1.0, "guessed")
+
+
+# --------------------------------------------------------------------------------------------------
+# The published case format: schema and example stay in step with the model
+# --------------------------------------------------------------------------------------------------
+
+_PILOT_DIR = Path(station.__file__).parent
+
+
+def test_schema_lists_exactly_the_inputs_and_metrics_the_model_uses():
+    schema = json.loads((_PILOT_DIR / "case.schema.json").read_text())
+    inputs = schema["properties"]["inputs"]
+    assert tuple(inputs["required"]) == FIELDS
+    assert set(inputs["properties"]) == set(FIELDS)
+    assert set(schema["$defs"]["sourced"]["properties"]["source"]["enum"]) == set(station.SOURCE_GROUPS)
+    rule = schema["properties"]["stop_rules"]["items"]["properties"]
+    metrics = simulate(_case()).shifts[0]
+    assert set(rule["metric"]["enum"]) == set(metrics)
+    assert set(rule["op"]["enum"]) == set(StopRule._OPS)
+    overrides = schema["properties"]["variants"]["items"]["properties"]["overrides"]["properties"]
+    assert set(overrides) == set(FIELDS)
+
+
+def test_example_case_fits_the_schema_and_runs():
+    schema = json.loads((_PILOT_DIR / "case.schema.json").read_text())
+    raw = json.loads((_PILOT_DIR / "example_case.json").read_text())
+    assert set(raw) <= set(schema["properties"])
+    entry = schema["$defs"]["sourced"]["properties"]
+    for value in raw["inputs"].values():
+        assert set(value) <= set(entry) and value["source"] in entry["source"]["enum"]
+    for rule in raw["stop_rules"]:
+        assert rule["metric"] in schema["properties"]["stop_rules"]["items"]["properties"]["metric"]["enum"]
+
+    case = load_case(_PILOT_DIR / "example_case.json")
+    results = run_case(case)
+    assert [name for name, _ in results] == ["base case", "battery swap in 5 min", "pick success 75%"]
+    report = render_report(case, results)
+    assert "From the buyer's needs sheet" in report and "Assumed" in report
+    # nothing in the example may be read as real provider data
+    assert "fictional" in case.origin["provider data"].lower()
