@@ -14,7 +14,18 @@ from nexus.pilot.station import (
     StopRule,
     load_case,
     render_report,
+    render_spread,
     run_case,
+    run_seeds,
 )
 
-__all__ = ["PilotCase", "Sourced", "StopRule", "load_case", "render_report", "run_case"]
+__all__ = [
+    "PilotCase",
+    "Sourced",
+    "StopRule",
+    "load_case",
+    "render_report",
+    "render_spread",
+    "run_case",
+    "run_seeds",
+]

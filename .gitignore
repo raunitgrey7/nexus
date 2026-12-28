@@ -38,3 +38,6 @@ Thumbs.db
 *.db
 *.sqlite
 *.tmp
+
+# Pilot case files that hold licensed values: they stay on this machine
+cases/

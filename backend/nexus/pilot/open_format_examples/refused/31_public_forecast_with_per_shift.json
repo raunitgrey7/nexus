@@ -1,0 +1,683 @@
+{
+  "format_version": "1.0",
+  "case_id": "fictional-carton-station-r1",
+  "revision": 1,
+  "name": "Carton unloading at a fixed conveyor station, robot R1 (fictional site, fictional robot)",
+  "station": {
+    "task_family": "conveyor_unloading",
+    "object_type": "carton",
+    "arrival_profile": {
+      "unit": "objects/h",
+      "group": "needs_sheet",
+      "note": "counted by the buyer over one shift; mean 100 per hour, peak in hours 3 and 4",
+      "slots": [
+        {
+          "from_h": 0,
+          "to_h": 2,
+          "per_hour": 80
+        },
+        {
+          "from_h": 2,
+          "to_h": 4,
+          "per_hour": 140
+        },
+        {
+          "from_h": 4,
+          "to_h": 8,
+          "per_hour": 90
+        }
+      ]
+    },
+    "object_mass_kg": {
+      "value": 2.5,
+      "min": 1.2,
+      "max": 3.2,
+      "unit": "kg",
+      "group": "needs_sheet",
+      "note": "most common carton; lightest and heaviest on the line"
+    },
+    "shifts_per_day": {
+      "value": 2,
+      "unit": "count",
+      "group": "needs_sheet",
+      "note": ""
+    },
+    "shift_hours": {
+      "value": 8,
+      "unit": "h",
+      "group": "needs_sheet",
+      "note": ""
+    },
+    "buffer_capacity": {
+      "value": 8,
+      "unit": "objects",
+      "group": "needs_sheet",
+      "note": "cartons the conveyor holds before it stops"
+    },
+    "cart_capacity": {
+      "value": 30,
+      "unit": "objects",
+      "group": "needs_sheet",
+      "note": "cartons per output cart"
+    },
+    "cart_swap_s": {
+      "value": 45,
+      "unit": "s",
+      "group": "assumed",
+      "low": 30,
+      "high": 90,
+      "assumed_by": "Nexus",
+      "note": ""
+    },
+    "human_s_per_object": {
+      "value": 9,
+      "unit": "s",
+      "group": "needs_sheet",
+      "note": "a person's current time per carton"
+    },
+    "retries_before_help": {
+      "value": 1,
+      "unit": "count",
+      "group": "needs_sheet",
+      "note": "one retry, then a person steps in"
+    },
+    "intervention_min": {
+      "value": 2,
+      "unit": "min",
+      "group": "assumed",
+      "low": 1,
+      "high": 4,
+      "assumed_by": "Nexus",
+      "note": ""
+    }
+  },
+  "robot": {
+    "robot_id": "robot-r1",
+    "variant": "base",
+    "hardware_revision": "rev-B",
+    "model_reference": {
+      "url": "https://example.org/robot-r1/model",
+      "commit": "0000000"
+    },
+    "robot_payload_kg": {
+      "unit": "kg",
+      "group": "manufacturer_claim",
+      "note": "fictional announced payload, two hands",
+      "ref": {
+        "robot_id": "robot-r1",
+        "variant": "base",
+        "dataset_version": "2026-12",
+        "field": "payload_two_arms",
+        "source_id": "doc-xxxx (fictional data sheet, 2026-10)"
+      },
+      "value_status": "by_reference"
+    },
+    "battery_autonomy_min": {
+      "unit": "min",
+      "group": "verified",
+      "note": "fictional independent measurements",
+      "ref": {
+        "robot_id": "robot-r1",
+        "variant": "base",
+        "dataset_version": "2026-12",
+        "field": "autonomy_measured",
+        "evidence_id": "obs-xxxx",
+        "activity": "handling"
+      },
+      "by_activity": [
+        {
+          "activity": "handling",
+          "evidence_id": "obs-xxxx"
+        },
+        {
+          "activity": "idle",
+          "evidence_id": "obs-yyyy"
+        }
+      ],
+      "value_status": "by_reference"
+    },
+    "recharge_min": {
+      "value": null,
+      "unit": "min",
+      "group": "not_published",
+      "assumption": {
+        "value": 60,
+        "low": 45,
+        "high": 120,
+        "assumed_by": "Nexus",
+        "note": "estimated from battery and charger ratings"
+      }
+    },
+    "cycle_time_mean_s": {
+      "value": 25,
+      "unit": "s",
+      "group": "assumed",
+      "low": 20,
+      "high": 32,
+      "assumed_by": "Nexus",
+      "note": "to measure on the buyer's own cartons"
+    },
+    "cycle_time_sd_s": {
+      "value": 4,
+      "unit": "s",
+      "group": "assumed",
+      "low": 2,
+      "high": 8,
+      "assumed_by": "Nexus",
+      "note": ""
+    },
+    "pick_success_rate": {
+      "value": 0.9,
+      "unit": "ratio",
+      "group": "assumed",
+      "low": 0.75,
+      "high": 0.97,
+      "assumed_by": "Nexus",
+      "note": "to measure on the buyer's own cartons"
+    },
+    "mtbf_hours": {
+      "value": null,
+      "unit": "h",
+      "group": "not_published",
+      "assumption": {
+        "value": 60,
+        "low": 20,
+        "high": 200,
+        "assumed_by": "Nexus",
+        "note": "no failure rate published"
+      }
+    },
+    "repair_min": {
+      "value": null,
+      "unit": "min",
+      "group": "not_published",
+      "assumption": {
+        "value": 45,
+        "low": 20,
+        "high": 240,
+        "assumed_by": "Nexus",
+        "note": "no repair delay published"
+      }
+    }
+  },
+  "pilot": {
+    "days": {
+      "value": 5,
+      "unit": "count",
+      "group": "needs_sheet",
+      "note": "one working week"
+    }
+  },
+  "stop_rules": [
+    {
+      "metric": "robot_share",
+      "op": "<",
+      "threshold": 0.8,
+      "window": "day",
+      "group": "needs_sheet",
+      "note": "the robot must take at least 80% of the cartons over a day"
+    },
+    {
+      "metric": "interventions",
+      "op": ">",
+      "threshold": 12,
+      "window": "shift",
+      "note": "more than 12 calls for help in a shift"
+    },
+    {
+      "metric": "payload_margin_kg",
+      "op": "<",
+      "threshold": 1.0,
+      "window": "pilot",
+      "note": "less than 1 kg of margin on the heaviest carton"
+    }
+  ],
+  "variants": [
+    {
+      "name": "battery swap in 5 min",
+      "overrides": {
+        "recharge_min": 5
+      }
+    }
+  ],
+  "results": [
+    {
+      "kind": "forecast",
+      "case_revision": 1,
+      "run": "base case",
+      "producer": {
+        "name": "Nexus",
+        "version": "example"
+      },
+      "summary": {
+        "seeds": 20,
+        "shifts_per_seed": 10,
+        "metrics": {
+          "objects_arrived": {
+            "mean": 800.0,
+            "low": 800.0,
+            "high": 800.0
+          },
+          "robot_objects": {
+            "mean": 554.5,
+            "low": 550.4,
+            "high": 560.1
+          },
+          "human_objects": {
+            "mean": 245.5,
+            "low": 239.9,
+            "high": 249.6
+          },
+          "robot_share": {
+            "mean": 0.693,
+            "low": 0.688,
+            "high": 0.7
+          },
+          "robot_per_hour": {
+            "mean": 69.3,
+            "low": 68.8,
+            "high": 70.0
+          },
+          "target_per_hour": {
+            "mean": 100.0,
+            "low": 100.0,
+            "high": 100.0
+          },
+          "interventions": {
+            "mean": 5.9,
+            "low": 4.8,
+            "high": 7.0
+          },
+          "breakdowns": {
+            "mean": 0.1,
+            "low": 0.0,
+            "high": 0.2
+          },
+          "recharges": {
+            "mean": 2.0,
+            "low": 2.0,
+            "high": 2.0
+          },
+          "cart_swaps": {
+            "mean": 17.9,
+            "low": 17.7,
+            "high": 18.1
+          },
+          "conveyor_stops": {
+            "mean": 5.5,
+            "low": 4.8,
+            "high": 6.3
+          },
+          "human_minutes": {
+            "mean": 63.4,
+            "low": 58.3,
+            "high": 69.1
+          }
+        },
+        "stop_rules": [
+          {
+            "metric": "robot_share",
+            "op": "<",
+            "threshold": 0.8,
+            "window": "day",
+            "seeds_fired": 20
+          },
+          {
+            "metric": "interventions",
+            "op": ">",
+            "threshold": 12,
+            "window": "shift",
+            "seeds_fired": 2
+          },
+          {
+            "metric": "payload_margin_kg",
+            "op": "<",
+            "threshold": 1,
+            "window": "pilot",
+            "seeds_fired": 0
+          }
+        ]
+      },
+      "per_shift": [
+        {
+          "shift": 1,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 559,
+            "human_objects": 241,
+            "robot_share": 0.699,
+            "robot_per_hour": 69.9,
+            "target_per_hour": 100.0,
+            "interventions": 6,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 4,
+            "human_minutes": 60.6
+          }
+        },
+        {
+          "shift": 2,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 568,
+            "human_objects": 232,
+            "robot_share": 0.71,
+            "robot_per_hour": 71.0,
+            "target_per_hour": 100.0,
+            "interventions": 2,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 4,
+            "human_minutes": 51.9
+          }
+        },
+        {
+          "shift": 3,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 563,
+            "human_objects": 237,
+            "robot_share": 0.704,
+            "robot_per_hour": 70.4,
+            "target_per_hour": 100.0,
+            "interventions": 5,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 4,
+            "human_minutes": 58.1
+          }
+        },
+        {
+          "shift": 4,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 558,
+            "human_objects": 242,
+            "robot_share": 0.698,
+            "robot_per_hour": 69.8,
+            "target_per_hour": 100.0,
+            "interventions": 6,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 5,
+            "human_minutes": 60.5
+          }
+        },
+        {
+          "shift": 5,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 563,
+            "human_objects": 237,
+            "robot_share": 0.704,
+            "robot_per_hour": 70.4,
+            "target_per_hour": 100.0,
+            "interventions": 4,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 5,
+            "human_minutes": 56.3
+          }
+        },
+        {
+          "shift": 6,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 549,
+            "human_objects": 251,
+            "robot_share": 0.686,
+            "robot_per_hour": 68.6,
+            "target_per_hour": 100.0,
+            "interventions": 8,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 6,
+            "human_minutes": 65.8
+          }
+        },
+        {
+          "shift": 7,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 560,
+            "human_objects": 240,
+            "robot_share": 0.7,
+            "robot_per_hour": 70.0,
+            "target_per_hour": 100.0,
+            "interventions": 5,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 5,
+            "human_minutes": 58.6
+          }
+        },
+        {
+          "shift": 8,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 546,
+            "human_objects": 254,
+            "robot_share": 0.682,
+            "robot_per_hour": 68.2,
+            "target_per_hour": 100.0,
+            "interventions": 8,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 7,
+            "human_minutes": 66.0
+          }
+        },
+        {
+          "shift": 9,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 553,
+            "human_objects": 247,
+            "robot_share": 0.691,
+            "robot_per_hour": 69.1,
+            "target_per_hour": 100.0,
+            "interventions": 9,
+            "breakdowns": 0,
+            "recharges": 2,
+            "cart_swaps": 18,
+            "conveyor_stops": 5,
+            "human_minutes": 67.0
+          }
+        },
+        {
+          "shift": 10,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 518,
+            "human_objects": 282,
+            "robot_share": 0.647,
+            "robot_per_hour": 64.8,
+            "target_per_hour": 100.0,
+            "interventions": 6,
+            "breakdowns": 1,
+            "recharges": 2,
+            "cart_swaps": 17,
+            "conveyor_stops": 6,
+            "human_minutes": 110.0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "forecast",
+      "case_revision": 1,
+      "run": "battery swap in 5 min",
+      "producer": {
+        "name": "Nexus",
+        "version": "example"
+      },
+      "summary": {
+        "seeds": 20,
+        "shifts_per_seed": 10,
+        "metrics": {
+          "objects_arrived": {
+            "mean": 800.0,
+            "low": 800.0,
+            "high": 800.0
+          },
+          "robot_objects": {
+            "mean": 741.4,
+            "low": 729.9,
+            "high": 751.2
+          },
+          "human_objects": {
+            "mean": 58.6,
+            "low": 48.8,
+            "high": 70.1
+          },
+          "robot_share": {
+            "mean": 0.927,
+            "low": 0.912,
+            "high": 0.939
+          },
+          "robot_per_hour": {
+            "mean": 92.7,
+            "low": 91.2,
+            "high": 93.9
+          },
+          "target_per_hour": {
+            "mean": 100.0,
+            "low": 100.0,
+            "high": 100.0
+          },
+          "interventions": {
+            "mean": 7.7,
+            "low": 7.0,
+            "high": 8.7
+          },
+          "breakdowns": {
+            "mean": 0.1,
+            "low": 0.0,
+            "high": 0.2
+          },
+          "recharges": {
+            "mean": 2.0,
+            "low": 2.0,
+            "high": 2.0
+          },
+          "cart_swaps": {
+            "mean": 24.2,
+            "low": 24.0,
+            "high": 24.5
+          },
+          "conveyor_stops": {
+            "mean": 9.0,
+            "low": 7.6,
+            "high": 9.8
+          },
+          "human_minutes": {
+            "mean": 43.5,
+            "low": 38.7,
+            "high": 50.5
+          }
+        },
+        "stop_rules": [
+          {
+            "metric": "robot_share",
+            "op": "<",
+            "threshold": 0.8,
+            "window": "day",
+            "seeds_fired": 0
+          },
+          {
+            "metric": "interventions",
+            "op": ">",
+            "threshold": 12,
+            "window": "shift",
+            "seeds_fired": 6
+          },
+          {
+            "metric": "payload_margin_kg",
+            "op": "<",
+            "threshold": 1,
+            "window": "pilot",
+            "seeds_fired": 0
+          }
+        ]
+      }
+    },
+    {
+      "kind": "measured",
+      "case_revision": 1,
+      "run": "base case",
+      "hardware_revision": "rev-B",
+      "producer": {
+        "name": "pilot",
+        "site": "fictional"
+      },
+      "measured_inputs": {
+        "pick_success_rate": {
+          "value": 0.82,
+          "unit": "ratio",
+          "group": "measured"
+        },
+        "cycle_time_mean_s": {
+          "value": 27,
+          "unit": "s",
+          "group": "measured"
+        },
+        "battery_autonomy_min": {
+          "value": 135,
+          "unit": "min",
+          "group": "measured",
+          "activity": "handling"
+        }
+      },
+      "per_shift": [
+        {
+          "shift": 1,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 472,
+            "robot_share": 0.59,
+            "robot_per_hour": 59.0,
+            "interventions": 26
+          }
+        },
+        {
+          "shift": 2,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 489,
+            "robot_share": 0.611,
+            "robot_per_hour": 61.1,
+            "interventions": 22
+          }
+        },
+        {
+          "shift": 3,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 441,
+            "robot_share": 0.551,
+            "robot_per_hour": 55.1,
+            "interventions": 19
+          }
+        },
+        {
+          "shift": 4,
+          "metrics": {
+            "objects_arrived": 800,
+            "robot_objects": 480,
+            "robot_share": 0.6,
+            "robot_per_hour": 60.0,
+            "interventions": 24
+          }
+        }
+      ]
+    }
+  ]
+}

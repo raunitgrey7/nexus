@@ -1,0 +1,299 @@
+{
+  "format_version": "1.0",
+  "files": [
+    {
+      "file": "valid/fictional_case.json",
+      "expect": "run",
+      "section": "2",
+      "change": "none: the reference case, every value fictional and resolved",
+      "why": "a complete case: a reader runs it, and compares its forecast with the pilot block it carries"
+    },
+    {
+      "file": "valid/fictional_case_public.json",
+      "expect": "accept_as_public",
+      "section": "3.2",
+      "change": "the public shape of the reference case: the values by reference are dropped, the forecast is a summary over 20 seeds, the pilot block is kept",
+      "why": "a sound public file: a reader accepts it as it is, and cannot run it until the references are resolved"
+    },
+    {
+      "file": "refused/01_unknown_format_version.json",
+      "expect": "refuse",
+      "section": "2",
+      "change": "format_version is \"0.3\"",
+      "why": "a reader refuses a format_version it does not know, so that a file is never half read"
+    },
+    {
+      "file": "refused/02_unresolved_reference.json",
+      "expect": "refuse",
+      "section": "3.2",
+      "change": "the public shape of the case: every value by reference is dropped, the results are left out",
+      "why": "a simulator refuses to run while one reference is unresolved, and names each one"
+    },
+    {
+      "file": "refused/03_unknown_group.json",
+      "expect": "refuse",
+      "section": "3",
+      "change": "cart_swap_s has the group \"provider\"",
+      "why": "the groups are a closed list"
+    },
+    {
+      "file": "refused/04_wrong_unit.json",
+      "expect": "refuse",
+      "section": "6.1",
+      "change": "cart_swap_s has the unit \"min\" and not \"s\"",
+      "why": "the registry fixes one unit per field and a reader converts nothing"
+    },
+    {
+      "file": "refused/05_value_not_a_number.json",
+      "expect": "refuse",
+      "section": "3",
+      "change": "cart_swap_s has the value \"45 s\"",
+      "why": "a value is a number; its unit sits in unit"
+    },
+    {
+      "file": "refused/06_assumption_without_range.json",
+      "expect": "refuse",
+      "section": "3.3",
+      "change": "pick_success_rate, assumed, has no low, high and assumed_by",
+      "why": "an assumption carries its range and who made it"
+    },
+    {
+      "file": "refused/07_assumption_outside_its_range.json",
+      "expect": "refuse",
+      "section": "3.3",
+      "change": "pick_success_rate is 0.99 with a range of 0.75 to 0.97",
+      "why": "low <= value <= high"
+    },
+    {
+      "file": "refused/08_not_published_without_assumption.json",
+      "expect": "refuse",
+      "section": "3.4",
+      "change": "recharge_min is not published and carries no assumption",
+      "why": "a not_published entry without an assumption cannot run"
+    },
+    {
+      "file": "refused/09_not_published_with_a_value.json",
+      "expect": "refuse",
+      "section": "3.4",
+      "change": "recharge_min is not published and yet has the value 60",
+      "why": "a not_published entry carries a null value; the figure to run on sits in its assumption"
+    },
+    {
+      "file": "refused/10_verified_without_evidence.json",
+      "expect": "refuse",
+      "section": "3.1",
+      "change": "the ref of battery_autonomy_min has no evidence_id",
+      "why": "a verified value names the observation behind it"
+    },
+    {
+      "file": "refused/11_claim_without_source.json",
+      "expect": "refuse",
+      "section": "3.1",
+      "change": "the ref of robot_payload_kg has no source_id",
+      "why": "a manufacturer claim names the document behind it"
+    },
+    {
+      "file": "refused/12_autonomy_without_activity.json",
+      "expect": "refuse",
+      "section": "3.1",
+      "change": "the ref of battery_autonomy_min has no activity",
+      "why": "an autonomy says during which activity it was measured"
+    },
+    {
+      "file": "refused/13_autonomy_differs_from_by_activity.json",
+      "expect": "refuse",
+      "section": "3.1",
+      "change": "battery_autonomy_min is 160 while its by_activity entry for handling says 150",
+      "why": "value equals the by_activity entry of ref.activity"
+    },
+    {
+      "file": "refused/14_by_activity_without_its_own_evidence.json",
+      "expect": "refuse",
+      "section": "3.1",
+      "change": "the idle entry of by_activity has no evidence_id",
+      "why": "each measurement by activity is its own observation and carries its own evidence_id"
+    },
+    {
+      "file": "refused/15_measured_outside_measured_inputs.json",
+      "expect": "refuse",
+      "section": "5.2",
+      "change": "cart_swap_s has the group \"measured\" in the station block",
+      "why": "the group measured is allowed only in the measured_inputs of a pilot block"
+    },
+    {
+      "file": "refused/16_mass_without_range.json",
+      "expect": "refuse",
+      "section": "4",
+      "change": "object_mass_kg has no min and max",
+      "why": "the object mass is a range; the payload margin is taken on its max"
+    },
+    {
+      "file": "refused/17_arrival_profile_with_a_gap.json",
+      "expect": "refuse",
+      "section": "4",
+      "change": "the second slot of arrival_profile starts an hour after the first one ends",
+      "why": "the slots cover the shift with no gap and no overlap"
+    },
+    {
+      "file": "refused/18_arrival_profile_shorter_than_the_shift.json",
+      "expect": "refuse",
+      "section": "4",
+      "change": "the last slot of arrival_profile ends an hour before the shift does",
+      "why": "the slots end at the shift length"
+    },
+    {
+      "file": "refused/19_stop_rule_on_an_unknown_metric.json",
+      "expect": "refuse",
+      "section": "6.2",
+      "change": "the first stop rule is on \"throughput\"",
+      "why": "a stop rule names a metric of the registry"
+    },
+    {
+      "file": "refused/20_stop_rule_with_an_unknown_window.json",
+      "expect": "refuse",
+      "section": "4",
+      "change": "the first stop rule has the window \"week\"",
+      "why": "the windows are shift, day and pilot"
+    },
+    {
+      "file": "refused/21_variant_on_an_unknown_field.json",
+      "expect": "refuse",
+      "section": "3.5",
+      "change": "the variant overrides \"gripper_force_n\"",
+      "why": "a variant overrides inputs of the registry only"
+    },
+    {
+      "file": "refused/22_pilot_on_another_case_revision.json",
+      "expect": "refuse_to_compare",
+      "section": "5.2",
+      "change": "the case is at revision 2, its pilot block was taken on revision 1",
+      "why": "a forecast is compared with the file it was run on"
+    },
+    {
+      "file": "refused/23_pilot_on_another_hardware_revision.json",
+      "expect": "refuse_to_compare",
+      "section": "5.2",
+      "change": "the pilot block names hardware_revision \"rev-C\", the case describes \"rev-B\"",
+      "why": "measurements taken on another hardware revision are not compared"
+    },
+    {
+      "file": "refused/24_measured_input_of_another_group.json",
+      "expect": "refuse_to_compare",
+      "section": "5.2",
+      "change": "the measured cycle_time_mean_s has the group \"needs_sheet\"",
+      "why": "an entry of measured_inputs has the group measured"
+    },
+    {
+      "file": "refused/25_measured_autonomy_without_activity.json",
+      "expect": "refuse_to_compare",
+      "section": "5.2",
+      "change": "the measured battery_autonomy_min has no activity",
+      "why": "a measured autonomy names its activity and replaces that rate only"
+    },
+    {
+      "file": "refused/26_note_repeats_a_referenced_value.json",
+      "expect": "refuse_to_publish",
+      "section": "3.2",
+      "change": "the note of cart_swap_s says \"as long as the 2 h 30 min of autonomy allow\"",
+      "why": "no note carries a value that came by reference, its own or another entry's, in whatever form"
+    },
+    {
+      "file": "refused/27_source_text_repeats_a_referenced_value.json",
+      "expect": "refuse_to_publish",
+      "section": "3.2",
+      "change": "the source_id of robot_payload_kg says \"data sheet, 5 kg\"",
+      "why": "the texts that identify a source or the machine carry no referenced value either"
+    },
+    {
+      "file": "refused/28_variant_name_repeats_a_referenced_value.json",
+      "expect": "refuse_to_publish",
+      "section": "3.5",
+      "change": "a variant is named \"as if it only waited (240 min)\"",
+      "why": "a variant never carries a value that came by reference, in its overrides or in its name"
+    },
+    {
+      "file": "refused/29_variant_sets_a_referenced_value.json",
+      "expect": "refuse_to_publish",
+      "section": "3.5",
+      "change": "a variant sets battery_autonomy_min to 240, its idle value",
+      "why": "a simulator refuses a public run where an override sets a hidden input to one of its referenced values"
+    },
+    {
+      "file": "refused/30_producer_site_repeats_a_referenced_value.json",
+      "expect": "refuse_to_publish",
+      "section": "3.2",
+      "change": "the pilot block says producer.site \"line 3, rated 5 kg per arm\"",
+      "why": "the site a producer names is printed as written, like a note"
+    },
+    {
+      "file": "refused/31_public_forecast_with_per_shift.json",
+      "expect": "refuse_as_public",
+      "section": "3.2",
+      "change": "valid/fictional_case_public.json with the shifts of one seed under the base case",
+      "why": "a public forecast is a summary only: no per_shift"
+    },
+    {
+      "file": "refused/32_public_forecast_with_a_seed.json",
+      "expect": "refuse_as_public",
+      "section": "3.2",
+      "change": "valid/fictional_case_public.json with a seed named by the producer of the base case",
+      "why": "the seeds behind a public summary stay with the producer"
+    },
+    {
+      "file": "refused/33_public_forecast_shows_the_payload_margin.json",
+      "expect": "refuse_as_public",
+      "section": "3.2",
+      "change": "valid/fictional_case_public.json with payload_margin_kg in the summary of the base case",
+      "why": "a metric that is a referenced value minus a public one is withheld with it"
+    },
+    {
+      "file": "refused/34_public_forecast_over_fewer_than_20_seeds.json",
+      "expect": "refuse_as_public",
+      "section": "3.2",
+      "change": "valid/fictional_case_public.json with a summary that covers 19 seeds",
+      "why": "a public summary covers at least 20 seeds"
+    },
+    {
+      "file": "refused/35_public_forecast_with_seed_values.json",
+      "expect": "refuse_as_public",
+      "section": "5.1.1",
+      "change": "valid/fictional_case_public.json with the list of its seeds in the summary of the base case",
+      "why": "seed_values and against are kept with a key"
+    },
+    {
+      "file": "refused/36_by_reference_entry_still_prints_its_value.json",
+      "expect": "refuse_as_public",
+      "section": "3.2",
+      "change": "valid/fictional_case_public.json with robot_payload_kg marked by reference and still carrying its value",
+      "why": "in a public file the entry keeps ref and drops value"
+    },
+    {
+      "file": "refused/37_pilot_block_shows_the_payload_margin.json",
+      "expect": "refuse_as_public",
+      "section": "3.2",
+      "change": "valid/fictional_case_public.json with payload_margin_kg in each shift of the pilot block",
+      "why": "a withheld metric is withheld in the pilot's own per_shift too: adding the heaviest object gives the payload back"
+    },
+    {
+      "file": "refused/38_pilot_of_zero_days.json",
+      "expect": "refuse",
+      "section": "6.1",
+      "change": "pilot.days is 0",
+      "why": "days and shifts_per_day are at least 1: below that there is no shift to run"
+    },
+    {
+      "file": "refused/39_pilot_on_an_unknown_run.json",
+      "expect": "refuse_to_compare",
+      "section": "5.2",
+      "change": "the pilot block names the run \"night shift\", which the case does not have",
+      "why": "a measured block names a run of the case, or there is nothing to compare it with"
+    },
+    {
+      "file": "refused/40_pilot_with_an_empty_hardware_revision.json",
+      "expect": "refuse_to_compare",
+      "section": "5.2",
+      "change": "the hardware_revision of the pilot block is empty",
+      "why": "a hardware_revision that is given is a name; an empty one cannot be compared"
+    }
+  ]
+}
